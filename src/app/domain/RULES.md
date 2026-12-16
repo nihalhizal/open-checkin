@@ -16,3 +16,6 @@ All rules here are pure functions with unit tests next to them.
 | Passengers travelling with an infant cannot sit in an exit row                             | `rules/seat-eligibility.ts`    | —                                                 |
 | Seat price depends on the airline's pricing policy (standard seats free, or all paid)      | `rules/seat-pricing.ts`        | No fare classes, dynamic pricing or taxes         |
 | A seat hold lasts 3 minutes; remaining time is rounded up to whole seconds                 | `rules/seat-hold.ts`           | Holds are not extended on activity                |
+| Boarding starts 40 minutes before departure                                                | `rules/boarding.ts`            | Real times depend on airport and aircraft         |
+| Three boarding groups by row; the rear third boards first                                  | `rules/boarding.ts`            | No priority boarding or fare-based groups         |
+| A free random seat is a free standard seat: never exit row or extra legroom                | `rules/boarding.ts`            | Groups are not seated together                    |

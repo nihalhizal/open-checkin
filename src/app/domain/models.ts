@@ -100,3 +100,19 @@ export interface SeatHold {
   /** ISO 8601 instant (UTC) when the server releases the seat again. */
   readonly expiresAtUtc: string;
 }
+
+/** Issued once check-in is confirmed; one per passenger with a seat. */
+export interface BoardingPass {
+  readonly passengerId: string;
+  readonly seatId: string;
+  /** True when the airline chose the seat (free random seat). */
+  readonly seatAssigned: boolean;
+  /** Order of check-in on this flight, printed on the pass. */
+  readonly sequence: number;
+  readonly boardingGroup: number;
+  readonly gate: string;
+  /** ISO 8601 instant (UTC). */
+  readonly boardingUtc: string;
+  /** Infant on this passenger's lap, if any. */
+  readonly infantId?: string;
+}
