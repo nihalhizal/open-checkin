@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { createBookings } from '../../data/mock-backend/fixtures';
-import { requireBooking } from './checkin-guards';
+import { requireBooking, requireReadyForSeats } from './checkin-guards';
 import { CheckinStore } from './checkin-store';
 
 @Component({ template: 'page' })
@@ -48,5 +48,55 @@ describe('requireBooking', () => {
     await harness.navigateByUrl('/orvenna/passengers');
 
     expect(router.url).toBe('/orvenna/passengers');
+  });
+});
+
+describe('requireReadyForSeats', () => {
+  async function setupSeats() {
+    TestBed.configureTestingModule({
+      providers: [
+        CheckinStore,
+        provideRouter([
+          {
+            path: 'pikko',
+            children: [
+              { path: 'find', component: Page },
+              { path: 'passengers', component: Page },
+              { path: 'seats', component: Page, canActivate: [requireReadyForSeats] },
+            ],
+          },
+        ]),
+      ],
+    });
+    return {
+      harness: await RouterTestingHarness.create(),
+      router: TestBed.inject(Router),
+      store: TestBed.inject(CheckinStore),
+    };
+  }
+
+  it('sends the user to find booking when there is no booking', async () => {
+    const { harness, router } = await setupSeats();
+    await harness.navigateByUrl('/pikko/seats');
+    expect(router.url).toBe('/pikko/find');
+  });
+
+  it('sends the user back to passengers while details are missing', async () => {
+    const { harness, router, store } = await setupSeats();
+    store.startSession(createBookings(new Date()).find((b) => b.reference === 'PKK4LW')!);
+
+    await harness.navigateByUrl('/pikko/seats');
+
+    expect(router.url).toBe('/pikko/passengers');
+  });
+
+  it('allows seats once every selected passenger is complete', async () => {
+    const { harness, router, store } = await setupSeats();
+    store.startSession(createBookings(new Date()).find((b) => b.reference === 'PKK4LW')!);
+    store.toggle('p3');
+
+    await harness.navigateByUrl('/pikko/seats');
+
+    expect(router.url).toBe('/pikko/seats');
   });
 });
