@@ -56,6 +56,33 @@ export const en = {
   'passengers.empty.body': 'Everyone on this booking is already checked in.',
   'passengers.findAnother': 'Find another booking',
 
+  'details.title': 'Passport details for {name}',
+  'details.number.label': 'Passport number',
+  'details.number.hint': '6 to 9 letters or numbers, as printed in the passport',
+  'details.nationality.label': 'Nationality',
+  'details.nationality.placeholder': 'Select a country',
+  'details.expiry.label': 'Expiry date',
+  'details.expiry.hint': 'Must still be valid on your departure date, {date}',
+  'details.save': 'Save details',
+  'details.saving': 'Saving…',
+  'details.saved': 'Passport details saved for {name}.',
+
+  'validation.numberRequired': 'Enter the passport number.',
+  'validation.numberFormat': 'A passport number has 6 to 9 letters or numbers.',
+  'validation.nationalityRequired': 'Select the nationality.',
+  'validation.expiryRequired': 'Enter the expiry date.',
+  'validation.expiryBeforeDeparture': 'This passport expires before your flight on {date}.',
+
+  'passengers.select': 'Check in {name}',
+  'passengers.infantWith': 'Travels with {name}',
+  'passengers.continue': 'Continue to seats',
+  'passengers.blocked.noneSelected': 'Select at least one passenger to continue.',
+  'passengers.blocked.detailsMissing': 'Complete passport details for {names} to continue.',
+
+  'seats.title': 'Choose seats',
+  'seats.comingSoon': 'The interactive seat map is being built in the next milestone.',
+  'seats.back': 'Back to passengers',
+
   'flight.summary': 'Flight {number} from {origin} to {destination}',
   'flight.departs': 'Departs',
   'flight.arrives': 'Arrives',

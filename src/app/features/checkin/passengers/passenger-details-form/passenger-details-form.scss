@@ -1,0 +1,14 @@
+.details {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px dashed var(--color-border);
+}
+
+.title {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.btn {
+  align-self: flex-start;
+}
