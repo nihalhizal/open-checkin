@@ -6,9 +6,13 @@ import { BRAND } from '../../../core/brand/brand-config';
 import { I18n } from '../../../core/i18n/i18n';
 import { ApiFailure, BookingApi, toApiFailure } from '../../../data/booking-api';
 import { SEAT_FEED, SeatFeedMessage, SeatFeedStatus } from '../../../data/seat-feed/seat-feed';
-import { SeatHold, SeatMap } from '../../../domain/models';
+import { Money, SeatHold, SeatMap } from '../../../domain/models';
 import { findSeat } from '../../../domain/rules/cabin';
-import { hasLapInfant, nextPassengerWithoutSeat } from '../../../domain/rules/seat-assignment';
+import {
+  choicePrices,
+  hasLapInfant,
+  nextPassengerWithoutSeat,
+} from '../../../domain/rules/seat-assignment';
 import { checkSeatEligibility } from '../../../domain/rules/seat-eligibility';
 import { offersFreeRandomSeat, seatPrice, sumPrices } from '../../../domain/rules/seat-pricing';
 import { CheckinStore } from '../checkin-store';
@@ -84,15 +88,9 @@ export class SeatSelection {
     });
   });
 
-  readonly total = computed(() => {
-    const seatMap = this.seatMap();
-    const prices = [...this.store.seatChoices().values()].flatMap((choice) => {
-      const seat =
-        choice.kind === 'seat' && seatMap ? findSeat(seatMap.cabin, choice.hold.seatId) : undefined;
-      return seat ? [seatPrice(seat, this.brand.seatPricing, this.brand.currency)] : [];
-    });
-    return sumPrices(prices, this.brand.currency);
-  });
+  readonly total = computed(() =>
+    sumPrices(choicePrices(this.store.seatChoices()), this.brand.currency),
+  );
 
   private readonly loads = new Subject<{ readonly silent: boolean }>();
   private readonly connections = new Subject<string>();
@@ -124,7 +122,7 @@ export class SeatSelection {
             this.store.clearSeatChoice(passengerId);
           }
         }
-        for (const hold of holds) this.store.setHold(hold);
+        for (const hold of holds) this.store.setHold(hold, this.priceOf(seatMap, hold.seatId));
         if (this.load() !== 'ready') {
           this.load.set('ready');
           this.activePassengerId.set(
@@ -237,7 +235,8 @@ export class SeatSelection {
     this.pendingSeatId.set(null);
     if (result.ok) {
       const { hold } = result;
-      this.store.setHold(hold);
+      const seatMap = this.seatMap();
+      if (seatMap) this.store.setHold(hold, this.priceOf(seatMap, hold.seatId));
       const passenger = this.store.seatPassengers().find((p) => p.id === hold.passengerId);
       if (passenger) {
         void this.announcer.announce(
@@ -267,6 +266,13 @@ export class SeatSelection {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  private priceOf(seatMap: SeatMap, seatId: string): Money {
+    const seat = findSeat(seatMap.cabin, seatId);
+    return seat
+      ? seatPrice(seat, this.brand.seatPricing, this.brand.currency)
+      : { amountMinor: 0, currency: this.brand.currency };
   }
 
   private nextPassenger(currentId: string | null): string | null {

@@ -1,4 +1,4 @@
-import { Passenger, SeatHold } from '../models';
+import { Money, Passenger, SeatHold } from '../models';
 
 /**
  * Simplified rules for who needs a seat and when seat selection is complete.
@@ -8,7 +8,8 @@ import { Passenger, SeatHold } from '../models';
  */
 
 export type SeatChoice =
-  { readonly kind: 'seat'; readonly hold: SeatHold } | { readonly kind: 'random' };
+  | { readonly kind: 'seat'; readonly hold: SeatHold; readonly price: Money }
+  | { readonly kind: 'random' };
 
 export type SeatChoices = ReadonlyMap<string, SeatChoice>;
 
@@ -26,6 +27,11 @@ export function passengersWithoutSeat(
   choices: SeatChoices,
 ): Passenger[] {
   return needingSeats.filter((passenger) => !choices.has(passenger.id));
+}
+
+/** Prices of the chosen seats; a free random seat costs nothing. */
+export function choicePrices(choices: SeatChoices): Money[] {
+  return [...choices.values()].flatMap((choice) => (choice.kind === 'seat' ? [choice.price] : []));
 }
 
 /** Who to choose for next: the first passenger after `currentId` without a seat, wrapping around. */

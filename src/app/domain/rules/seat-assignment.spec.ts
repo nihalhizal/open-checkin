@@ -2,6 +2,7 @@ import { Passenger } from '../models';
 import {
   SeatChoice,
   SeatChoices,
+  choicePrices,
   hasLapInfant,
   nextPassengerWithoutSeat,
   passengersNeedingSeats,
@@ -27,6 +28,7 @@ const OTHER = passenger('p4');
 const hold = (seatId: string, passengerId: string): SeatChoice => ({
   kind: 'seat',
   hold: { seatId, passengerId, expiresAtUtc: '2026-12-16T12:03:00Z' },
+  price: { amountMinor: 0, currency: 'EUR' },
 });
 
 describe('passengersNeedingSeats', () => {
@@ -76,5 +78,20 @@ describe('nextPassengerWithoutSeat', () => {
   it('returns null when everyone has a seat', () => {
     const choices: SeatChoices = new Map(people.map((p) => [p.id, { kind: 'random' as const }]));
     expect(nextPassengerWithoutSeat(people, choices, 'p1')).toBeNull();
+  });
+});
+
+describe('choicePrices', () => {
+  it('lists the price of chosen seats and nothing for random seats', () => {
+    const paid: SeatChoice = {
+      kind: 'seat',
+      hold: { seatId: '2A', passengerId: 'p1', expiresAtUtc: '2026-12-16T12:03:00Z' },
+      price: { amountMinor: 2500, currency: 'EUR' },
+    };
+    const choices = new Map<string, SeatChoice>([
+      ['p1', paid],
+      ['p3', { kind: 'random' }],
+    ]);
+    expect(choicePrices(choices)).toEqual([{ amountMinor: 2500, currency: 'EUR' }]);
   });
 });
