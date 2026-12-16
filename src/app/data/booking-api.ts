@@ -1,9 +1,15 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiErrorBody, BookingLookupRequest, BookingLookupResponse } from './api-contract';
+import {
+  ApiErrorBody,
+  BookingLookupRequest,
+  BookingLookupResponse,
+  SaveDocumentRequest,
+  SaveDocumentResponse,
+} from './api-contract';
 
-export type ApiFailure = 'not-found' | 'server' | 'network';
+export type ApiFailure = 'not-found' | 'invalid' | 'server' | 'network';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
@@ -11,6 +17,17 @@ export class BookingApi {
 
   lookup(request: BookingLookupRequest): Observable<BookingLookupResponse> {
     return this.http.post<BookingLookupResponse>('/api/bookings/lookup', request);
+  }
+
+  saveDocument(
+    reference: string,
+    passengerId: string,
+    document: SaveDocumentRequest,
+  ): Observable<SaveDocumentResponse> {
+    return this.http.put<SaveDocumentResponse>(
+      `/api/bookings/${encodeURIComponent(reference)}/passengers/${encodeURIComponent(passengerId)}/document`,
+      document,
+    );
   }
 }
 
@@ -23,5 +40,13 @@ export function toApiFailure(error: unknown): ApiFailure {
     return 'network';
   }
   const body = error.error as Partial<ApiErrorBody> | null;
-  return body?.code === 'BOOKING_NOT_FOUND' ? 'not-found' : 'server';
+  switch (body?.code) {
+    case 'BOOKING_NOT_FOUND':
+    case 'PASSENGER_NOT_FOUND':
+      return 'not-found';
+    case 'INVALID_DOCUMENT':
+      return 'invalid';
+    default:
+      return 'server';
+  }
 }

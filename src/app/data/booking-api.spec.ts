@@ -19,3 +19,14 @@ describe('toApiFailure', () => {
     expect(toApiFailure(error)).toBe('server');
   });
 });
+
+describe('toApiFailure for document saves', () => {
+  it('maps INVALID_DOCUMENT to invalid and PASSENGER_NOT_FOUND to not-found', () => {
+    expect(
+      toApiFailure(new HttpErrorResponse({ status: 422, error: { code: 'INVALID_DOCUMENT' } })),
+    ).toBe('invalid');
+    expect(
+      toApiFailure(new HttpErrorResponse({ status: 404, error: { code: 'PASSENGER_NOT_FOUND' } })),
+    ).toBe('not-found');
+  });
+});
