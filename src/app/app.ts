@@ -1,17 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-/** Root shell. Brand header, language switcher and step layout arrive in M1. */
+/** Root component. Layout lives in BrandShell because it depends on the active airline. */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  template: `
-    <main>
-      <h1>open-checkin</h1>
-      <p>Demo only: fictional airlines and data.</p>
-      <router-outlet />
-    </main>
-  `,
-  styleUrl: './app.scss',
+  template: `<router-outlet />`,
 })
 export class App {}

@@ -53,3 +53,4 @@ Thumbs.db
 NOTES.local.md
 *.local.md
 .vercel
+.claude/launch.json

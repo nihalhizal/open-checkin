@@ -1,0 +1,30 @@
+<a class="skip-link" href="#main">{{ i18n.t('app.skipToContent') }}</a>
+
+<header class="band">
+  <div class="band-inner">
+    <a class="brand" [routerLink]="['/', brand.id]">
+      <img [src]="brand.logoSrc" alt="" width="40" height="40" />
+      <span class="brand-name">{{ brand.name }}</span>
+    </a>
+    <span class="badge">{{ i18n.t('app.demoBadge') }}</span>
+    <app-language-switcher class="language" />
+  </div>
+</header>
+
+<div class="notice">
+  <p>
+    {{ i18n.t('app.demoNotice') }}
+    @if (otherBrand) {
+      <a [routerLink]="['/', otherBrand.id]">{{
+        i18n.t('app.switchAirline', { airline: otherBrand.name })
+      }}</a>
+    }
+  </p>
+</div>
+
+<div class="layout">
+  <app-step-indicator [current]="currentStep()" />
+  <main id="main" #main tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,46 @@
+// Brand-independent tokens. Brand colours, fonts and radii are set at runtime
+// from BrandConfig.theme (see core/brand/brand-theme.ts); the values here are fallbacks.
+:root {
+  --color-surface: #ffffff;
+  --color-surface-raised: #f6f6f6;
+  --color-ink: #111111;
+  --color-ink-muted: #4b4b4b;
+  --color-border: #6b6b6b;
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  --color-band: #111111;
+  --color-on-band: #ffffff;
+  --font-display: system-ui, sans-serif;
+  --font-display-weight: 700;
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --radius-control: 6px;
+  --radius-card: 8px;
+
+  // Status colours always come with an icon or text; colour is never the only signal.
+  --color-danger: #b3261e;
+  --color-danger-surface: #fdecea;
+  --color-success: #1e6b3a;
+  --color-success-surface: #e7f4ec;
+  --color-info-surface: #eef2f8;
+
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-ink);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+
+  --content-width: 42rem;
+  --tap-target: 2.75rem;
+}

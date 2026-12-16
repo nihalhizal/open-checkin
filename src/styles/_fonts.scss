@@ -1,0 +1,8 @@
+// Self-hosted fonts. Browsers only download a face when text actually uses it,
+// so the inactive brand's fonts cost nothing.
+@use '@fontsource-variable/source-serif-4' as source-serif;
+@use '@fontsource-variable/public-sans' as public-sans;
+@use '@fontsource/barlow/400.css' as barlow-400;
+@use '@fontsource/barlow/600.css' as barlow-600;
+@use '@fontsource/barlow/700.css' as barlow-700;
+@use '@fontsource/barlow-condensed/700.css' as barlow-condensed-700;
