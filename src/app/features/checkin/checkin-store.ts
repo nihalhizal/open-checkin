@@ -1,11 +1,17 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Booking, Passenger } from '../../domain/models';
+import { Booking, Passenger, SeatHold } from '../../domain/models';
 import {
   Selection,
   checkinReadiness,
   initialSelection,
   toggleSelection,
 } from '../../domain/rules/passenger-selection';
+import {
+  SeatChoice,
+  SeatChoices,
+  passengersNeedingSeats,
+  passengersWithoutSeat,
+} from '../../domain/rules/seat-assignment';
 
 /**
  * State of one check-in session. Provided per brand route, so each airline
@@ -16,6 +22,7 @@ import {
 export class CheckinStore {
   private readonly bookingState = signal<Booking | null>(null);
   private readonly selectionState = signal<Selection>(new Set());
+  private readonly choicesState = signal<SeatChoices>(new Map());
 
   readonly booking = this.bookingState.asReadonly();
   readonly selection = this.selectionState.asReadonly();
@@ -29,9 +36,43 @@ export class CheckinStore {
   );
   readonly readiness = computed(() => checkinReadiness(this.passengers(), this.selectionState()));
 
+  readonly seatPassengers = computed(() => passengersNeedingSeats(this.selectedPassengers()));
+  /** Seat choices of the passengers who are checking in now. */
+  readonly seatChoices = computed<SeatChoices>(() => {
+    const ids = new Set(this.seatPassengers().map((p) => p.id));
+    return new Map([...this.choicesState()].filter(([id]) => ids.has(id)));
+  });
+  readonly passengersWithoutSeat = computed(() =>
+    passengersWithoutSeat(this.seatPassengers(), this.seatChoices()),
+  );
+  readonly seatsComplete = computed(
+    () => this.readiness().ready && this.passengersWithoutSeat().length === 0,
+  );
+
   startSession(booking: Booking): void {
     this.bookingState.set(booking);
     this.selectionState.set(initialSelection(booking.passengers));
+    this.choicesState.set(new Map());
+  }
+
+  setHold(hold: SeatHold): void {
+    this.setChoice(hold.passengerId, { kind: 'seat', hold });
+  }
+
+  chooseRandomSeat(passengerId: string): void {
+    this.setChoice(passengerId, { kind: 'random' });
+  }
+
+  clearSeatChoice(passengerId: string): void {
+    this.choicesState.update((choices) => {
+      const next = new Map(choices);
+      next.delete(passengerId);
+      return next;
+    });
+  }
+
+  private setChoice(passengerId: string, choice: SeatChoice): void {
+    this.choicesState.update((choices) => new Map(choices).set(passengerId, choice));
   }
 
   toggle(passengerId: string): void {
