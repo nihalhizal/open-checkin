@@ -20,3 +20,15 @@ export const requireReadyForSeats: CanActivateFn = (route) => {
   }
   return store.readiness().ready || stepUrl(route, 'passengers');
 };
+
+/** The review step needs a seat (or a free random seat) for everyone who needs one. */
+export const requireSeatsChosen: CanActivateFn = (route) => {
+  const store = inject(CheckinStore);
+  if (!store.hasBooking()) {
+    return stepUrl(route, 'find');
+  }
+  if (!store.readiness().ready) {
+    return stepUrl(route, 'passengers');
+  }
+  return store.seatsComplete() || stepUrl(route, 'seats');
+};
