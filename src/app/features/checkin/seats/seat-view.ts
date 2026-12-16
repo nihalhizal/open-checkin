@@ -1,13 +1,10 @@
 import { CabinLayout, Money, Passenger, Seat, SeatHold } from '../../../domain/models';
 import { allSeats } from '../../../domain/rules/cabin';
+import { IneligibleReason, SeatEligibility } from '../../../domain/rules/seat-eligibility';
 
-/**
- * Same shape as the result of checkSeatEligibility (domain/rules/seat-eligibility.ts).
- * Declared here so the seat map only depends on the shape, not on the rule.
- */
-export type RestrictionReason = 'infant-has-no-seat' | 'exit-row-age' | 'exit-row-with-infant';
-export type EligibilityResult =
-  { readonly eligible: true } | { readonly eligible: false; readonly reason: RestrictionReason };
+/** The result of checkSeatEligibility, named for the seat map. */
+export type RestrictionReason = IneligibleReason;
+export type EligibilityResult = SeatEligibility;
 
 /**
  * What one seat looks like for the passenger who is choosing right now.
