@@ -10,3 +10,15 @@ export function applyBrandTheme(target: HTMLElement, theme: BrandTheme): void {
     target.style.setProperty(toCssVariableName(token), value);
   }
 }
+
+/** Shows the airline's logo mark as the tab icon, replacing the neutral app icon. */
+export function applyBrandFavicon(document: Document, href: string): void {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.append(link);
+  }
+  link.type = 'image/svg+xml';
+  link.setAttribute('href', href);
+}
