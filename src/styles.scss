@@ -3,6 +3,7 @@
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/components';
+@use 'styles/print';
 
 // Hides the CDK LiveAnnouncer region visually; screen readers still hear it.
 @include cdk.a11y-visually-hidden();

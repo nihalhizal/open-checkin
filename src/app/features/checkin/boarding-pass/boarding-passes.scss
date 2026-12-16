@@ -1,0 +1,205 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pass {
+  --notch: 0.875rem;
+
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  break-inside: avoid;
+}
+
+.pass-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-band);
+  color: var(--color-on-band);
+}
+
+.airline {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.pass-title {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pass-body {
+  display: grid;
+}
+
+.main,
+.stub {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+}
+
+// The tear line: dashed rule with a half-circle notch at each end.
+.stub {
+  position: relative;
+  border-block-start: 2px dashed var(--color-border);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--notch) * -1 - 1px);
+    inline-size: calc(var(--notch) * 2);
+    block-size: calc(var(--notch) * 2);
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+
+  &::before {
+    inset-inline-start: calc(var(--notch) * -1 - 2px);
+  }
+
+  &::after {
+    inset-inline-end: calc(var(--notch) * -1 - 2px);
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.label,
+dt {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.passenger-name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.route {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+
+  p {
+    display: grid;
+  }
+}
+
+.code {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.city {
+  font-size: var(--text-sm);
+}
+
+.plane {
+  font-size: var(--text-xl);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.strong {
+  font-size: var(--text-lg);
+}
+
+.seat dd {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stub-facts {
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+}
+
+.note {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.pass-footer {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.boarding-code {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.demo {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+@media (min-width: 44rem) {
+  .pass-body {
+    grid-template-columns: 1fr 14rem;
+  }
+
+  .stub {
+    border-block-start: 0;
+    border-inline-start: 2px dashed var(--color-border);
+
+    &::before {
+      inset-block-start: calc(var(--notch) * -1 - 2px);
+      inset-inline-start: calc(var(--notch) * -1 - 1px);
+    }
+
+    &::after {
+      inset-block-start: auto;
+      inset-block-end: calc(var(--notch) * -1 - 2px);
+      inset-inline-start: calc(var(--notch) * -1 - 1px);
+      inset-inline-end: auto;
+    }
+  }
+}
+
+@media print {
+  .no-print {
+    display: none;
+  }
+
+  .pass {
+    border-color: #000;
+  }
+
+  .pass + .pass {
+    break-before: page;
+  }
+}

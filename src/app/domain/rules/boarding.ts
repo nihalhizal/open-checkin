@@ -59,3 +59,21 @@ export function assignRandomSeats(
   }
   return picked;
 }
+
+/**
+ * Short code printed on the pass, e.g. "ORV9CF OV402 12C 041". A real pass carries an
+ * IATA BCBP barcode; the demo prints a readable code instead.
+ */
+export function boardingCode(
+  reference: string,
+  flightNumber: string,
+  seatId: string,
+  sequence: number,
+): string {
+  return [
+    reference,
+    flightNumber.replace(/\s+/g, ''),
+    seatId,
+    String(sequence).padStart(3, '0'),
+  ].join(' ');
+}

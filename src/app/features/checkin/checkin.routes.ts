@@ -1,6 +1,11 @@
 import { Routes } from '@angular/router';
 import { BrandConfig, provideBrand } from '../../core/brand/brand-config';
-import { requireBooking, requireReadyForSeats, requireSeatsChosen } from './checkin-guards';
+import {
+  requireBooking,
+  requireCheckedIn,
+  requireReadyForSeats,
+  requireSeatsChosen,
+} from './checkin-guards';
 import { CheckinStore } from './checkin-store';
 
 /**
@@ -37,6 +42,13 @@ export function brandRoutes(brand: BrandConfig): Routes {
           title: 'steps.review',
           canActivate: [requireSeatsChosen],
           loadComponent: () => import('./review/review').then((m) => m.Review),
+        },
+        {
+          path: 'boarding-pass',
+          title: 'steps.boardingPass',
+          canActivate: [requireCheckedIn],
+          loadComponent: () =>
+            import('./boarding-pass/boarding-passes').then((m) => m.BoardingPasses),
         },
       ],
     },

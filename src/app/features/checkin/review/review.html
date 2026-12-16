@@ -1,0 +1,102 @@
+<section class="stack" aria-labelledby="review-title">
+  <h1 id="review-title">{{ i18n.t('review.title') }}</h1>
+  <p>{{ i18n.t('review.intro') }}</p>
+
+  @if (store.booking(); as booking) {
+    <app-flight-summary [flight]="booking.flight" />
+  }
+
+  <h2 id="review-passengers">{{ i18n.t('review.passengers') }}</h2>
+  <ul class="passengers" aria-labelledby="review-passengers">
+    @for (row of rows(); track row.passenger.id) {
+      <li class="card passenger">
+        <p class="name">
+          {{ row.name }} <span class="muted">· {{ row.type }}</span>
+        </p>
+        <p class="seat">
+          @if (row.hold) {
+            <span class="mono seat-id">{{
+              i18n.t('seats.passenger.seat', { seat: row.hold.seatId })
+            }}</span>
+            <span class="price">{{ row.price }}</span>
+          } @else if (row.random) {
+            {{ i18n.t('review.randomSeat') }}
+          } @else {
+            {{ i18n.t('seats.passenger.noSeat') }}
+          }
+        </p>
+        @if (row.infantName) {
+          <p class="muted">{{ i18n.t('seats.passenger.infant', { name: row.infantName }) }}</p>
+        }
+        @if (row.hold) {
+          <app-hold-countdown
+            [seatId]="row.hold.seatId"
+            [expiresAt]="row.expiresAt"
+            (expired)="holdExpired(row.passenger.id)"
+          />
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="card total-card">
+    <p class="total">
+      <span>{{ i18n.t('review.total') }}</span>
+      <strong class="mono">{{ i18n.formatMoney(total()) }}</strong>
+    </p>
+    <p class="muted note">{{ i18n.t('review.paymentNote') }}</p>
+  </div>
+
+  <div class="live" role="alert">
+    @if (expiredText(); as text) {
+      <div class="alert">
+        <p>{{ text }}</p>
+        <a class="btn btn-secondary" routerLink="../seats">{{ i18n.t('review.chooseAgain') }}</a>
+      </div>
+    }
+    @if (problemText(); as text) {
+      <p class="alert">{{ text }}</p>
+    }
+  </div>
+
+  <form
+    class="confirm card stack"
+    novalidate
+    aria-labelledby="review-confirm-title"
+    [attr.aria-busy]="declarationForm().submitting()"
+    (submit)="confirm($event)"
+  >
+    <h2 id="review-confirm-title">{{ i18n.t('review.confirmTitle') }}</h2>
+    @let declaration = declarationForm.dangerousGoods();
+    @let showError = declaration.touched() && declaration.invalid();
+    <div class="checkbox">
+      <input
+        id="dangerous-goods"
+        type="checkbox"
+        [formField]="declarationForm.dangerousGoods"
+        [attr.aria-invalid]="showError"
+        [attr.aria-describedby]="showError ? 'dangerous-goods-error' : null"
+      />
+      <label for="dangerous-goods">{{ i18n.t('review.declaration') }}</label>
+    </div>
+    @if (showError && declaration.errors()[0]; as error) {
+      <p class="error" id="dangerous-goods-error">{{ error.message }}</p>
+    }
+
+    <p class="visually-hidden" role="status">
+      @if (declarationForm().submitting()) {
+        {{ i18n.t('review.submitting') }}
+      }
+    </p>
+    <div class="actions">
+      <a class="btn btn-secondary" routerLink="../seats">{{ i18n.t('review.back') }}</a>
+      <button
+        class="btn"
+        type="submit"
+        [attr.aria-disabled]="expiredText() !== null || declarationForm().submitting()"
+      >
+        {{ declarationForm().submitting() ? i18n.t('review.submitting') : i18n.t('review.submit') }}
+      </button>
+    </div>
+  </form>
+</section>

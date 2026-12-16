@@ -1,0 +1,18 @@
+// Printing shows only the page content: no header, notices, progress or skip link.
+@media print {
+  .skip-link,
+  .band,
+  .notice,
+  app-step-indicator {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  * {
+    print-color-adjust: exact;
+  }
+}

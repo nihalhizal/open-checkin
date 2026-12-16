@@ -1,6 +1,7 @@
 import { CabinLayout } from '../models';
 import {
   assignRandomSeats,
+  boardingCode,
   boardingGroup,
   boardingTimeUtc,
   randomSeatCandidates,
@@ -71,5 +72,11 @@ describe('assignRandomSeats', () => {
 
   it('reports when there are not enough free seats', () => {
     expect(assignRandomSeats(candidates, 5, Math.random)).toBeNull();
+  });
+});
+
+describe('boardingCode', () => {
+  it('joins booking, flight, seat and a padded sequence number', () => {
+    expect(boardingCode('ORV9CF', 'OV 402', '12C', 41)).toBe('ORV9CF OV402 12C 041');
   });
 });
