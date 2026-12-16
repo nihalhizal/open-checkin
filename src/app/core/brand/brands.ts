@@ -8,6 +8,7 @@ export const ORVENNA: BrandConfig = {
   defaultLocale: 'en',
   currency: 'EUR',
   checkInWindow: { opensHoursBefore: 48, closesHoursBefore: 1 },
+  seatPricing: { kind: 'premium-seats-paid', extraLegroom: 2500, exitRow: 1800 },
   demoBookings: [
     { reference: 'ORV7K2', lastName: 'Yılmaz', descriptionKey: 'demo.twoAdults' },
     { reference: 'ORV3IN', lastName: 'Demir', descriptionKey: 'demo.adultWithInfant' },
@@ -40,6 +41,7 @@ export const PIKKO: BrandConfig = {
   defaultLocale: 'tr',
   currency: 'TRY',
   checkInWindow: { opensHoursBefore: 24, closesHoursBefore: 2 },
+  seatPricing: { kind: 'all-seats-paid', standard: 24900, extraLegroom: 54900, exitRow: 44900 },
   demoBookings: [
     { reference: 'PKK4LW', lastName: 'Aydın', descriptionKey: 'demo.family' },
     { reference: 'PKK0DN', lastName: 'Arslan', descriptionKey: 'demo.alreadyCheckedIn' },

@@ -1,5 +1,6 @@
 import { InjectionToken, Provider } from '@angular/core';
 import { AirlineId, CurrencyCode } from '../../domain/models';
+import { SeatPricingPolicy } from '../../domain/rules/seat-pricing';
 import { Locale } from '../i18n/locale';
 import { MessageKey } from '../i18n/messages/en';
 
@@ -15,6 +16,8 @@ export interface BrandConfig {
   readonly defaultLocale: Locale;
   readonly currency: CurrencyCode;
   readonly checkInWindow: { readonly opensHoursBefore: number; readonly closesHoursBefore: number };
+  /** The business rule that differs most between the two demo airlines. */
+  readonly seatPricing: SeatPricingPolicy;
   readonly demoBookings: readonly DemoBooking[];
   readonly theme: BrandTheme;
 }
