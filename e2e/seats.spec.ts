@@ -28,7 +28,7 @@ test('holds a seat and continues to review', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Continue to review' }).click();
   await expect(page).toHaveURL(/\/orvenna\/review$/);
-  await expect(page.getByRole('main').getByRole('listitem')).toContainText(`Emre Kaya: ${seatId}`);
+  await expect(page.getByText(`Seat ${seatId}`, { exact: true })).toBeVisible();
 });
 
 test('explains a seat conflict and keeps focus on the map', async ({ page }) => {
