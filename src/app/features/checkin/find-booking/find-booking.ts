@@ -20,6 +20,7 @@ const FAILURE_MESSAGES: Record<ApiFailure, MessageKey> = {
   'not-found': 'errors.bookingNotFound',
   // Lookup has no validation errors on the server; treat one as a generic failure.
   invalid: 'errors.server',
+  conflict: 'errors.server',
   server: 'errors.server',
   network: 'errors.network',
 };

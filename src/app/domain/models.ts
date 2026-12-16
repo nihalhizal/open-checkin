@@ -58,3 +58,45 @@ export interface Booking {
   readonly flight: Flight;
   readonly passengers: readonly Passenger[];
 }
+
+export type SeatPosition = 'window' | 'middle' | 'aisle';
+
+export interface Seat {
+  /** Row number followed by column letter, for example "12C". */
+  readonly id: string;
+  readonly row: number;
+  readonly column: string;
+  readonly position: SeatPosition;
+  readonly extraLegroom: boolean;
+  readonly exitRow: boolean;
+}
+
+export interface CabinRow {
+  readonly number: number;
+  readonly exitRow: boolean;
+  /** Rows over the wing; only used for drawing the fuselage. */
+  readonly overWing: boolean;
+  readonly seats: readonly Seat[];
+}
+
+export interface CabinLayout {
+  /** Column letters from left to right, for example A–F. */
+  readonly columns: readonly string[];
+  /** Columns that have the aisle directly after them, for example ["C"]. */
+  readonly aisleAfter: readonly string[];
+  readonly rows: readonly CabinRow[];
+}
+
+export interface SeatMap {
+  readonly flightNumber: string;
+  readonly cabin: CabinLayout;
+  readonly occupiedSeatIds: readonly string[];
+}
+
+/** A seat reserved for a passenger for a short time until check-in is confirmed. */
+export interface SeatHold {
+  readonly seatId: string;
+  readonly passengerId: string;
+  /** ISO 8601 instant (UTC) when the server releases the seat again. */
+  readonly expiresAtUtc: string;
+}

@@ -45,3 +45,56 @@ describe('CheckinStore', () => {
     expect(store.selection().size).toBe(0);
   });
 });
+
+describe('CheckinStore seat choices', () => {
+  const hold = (passengerId: string, seatId: string) => ({
+    seatId,
+    passengerId,
+    expiresAtUtc: '2026-12-16T12:03:00Z',
+  });
+
+  it('needs a seat for everyone selected except infants', () => {
+    const store = storeWith('ORV3IN');
+
+    expect(store.seatPassengers().map((p) => p.firstName)).toEqual(['Elif']);
+    expect(store.passengersWithoutSeat().map((p) => p.firstName)).toEqual(['Elif']);
+
+    store.setHold(hold('p1', '7C'));
+    expect(store.passengersWithoutSeat()).toEqual([]);
+  });
+
+  it('is complete only when details are complete and everyone has a seat', () => {
+    const store = storeWith('ORV9CF');
+    expect(store.seatsComplete()).toBe(false);
+
+    store.setHold(hold('p1', '7C'));
+    expect(store.seatsComplete()).toBe(true);
+  });
+
+  it('accepts a random seat as a choice and can clear it again', () => {
+    const store = storeWith('ORV3IN');
+
+    store.chooseRandomSeat('p1');
+    expect(store.seatChoices().get('p1')).toEqual({ kind: 'random' });
+
+    store.clearSeatChoice('p1');
+    expect(store.passengersWithoutSeat().map((p) => p.id)).toEqual(['p1']);
+  });
+
+  it('ignores choices of passengers who were deselected', () => {
+    const store = storeWith('ORV7K2');
+    store.toggle('p2');
+    store.setHold(hold('p2', '7C'));
+
+    expect(store.seatChoices().has('p2')).toBe(false);
+  });
+
+  it('forgets seat choices when a new session starts', () => {
+    const store = storeWith('ORV3IN');
+    store.setHold(hold('p1', '7C'));
+
+    store.startSession(createBookings(new Date()).find((b) => b.reference === 'ORV3IN')!);
+
+    expect(store.seatChoices().size).toBe(0);
+  });
+});

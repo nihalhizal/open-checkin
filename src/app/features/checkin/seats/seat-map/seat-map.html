@@ -1,0 +1,94 @@
+<div class="fuselage">
+  <div class="nose" aria-hidden="true">
+    <span>{{ i18n.t('seats.map.front') }}</span>
+  </div>
+
+  <p class="visually-hidden" id="seat-map-instructions">{{ i18n.t('seats.map.instructions') }}</p>
+
+  <table
+    role="grid"
+    class="cabin"
+    [attr.aria-label]="i18n.t('seats.map.label', { flight: flightNumber() })"
+    aria-describedby="seat-map-instructions"
+  >
+    <thead>
+      <tr>
+        @for (group of headerGroups(); track $index; let first = $first) {
+          @if (!first) {
+            <th scope="col" class="aisle-header">
+              <span class="visually-hidden">{{ i18n.t('seats.map.row') }}</span>
+            </th>
+          }
+          @for (item of group; track item.column) {
+            <th scope="col" class="column-header">{{ item.column }}</th>
+          }
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of rows(); track line.row.number) {
+        <tr [class.exit-row]="line.row.exitRow" [class.over-wing]="line.row.overWing">
+          @for (group of line.groups; track $index; let first = $first) {
+            @if (!first) {
+              <th scope="row" class="row-header">
+                <span class="row-number">{{ line.row.number }}</span>
+                @if (line.row.exitRow) {
+                  <span class="exit-label">{{ i18n.t('seats.map.exit') }}</span>
+                }
+              </th>
+            }
+            @for (cell of group; track cell.view.seat.id) {
+              <td [attr.aria-selected]="cell.view.state.kind === 'mine'">
+                <button
+                  type="button"
+                  class="seat"
+                  [attr.data-seat]="cell.view.seat.id"
+                  [attr.data-state]="cell.view.state.kind"
+                  [class.legroom]="cell.view.seat.extraLegroom"
+                  [attr.tabindex]="cell.view.seat.id === activeId() ? 0 : -1"
+                  [attr.aria-disabled]="cell.selectable ? null : 'true'"
+                  (click)="choose(cell)"
+                  (focus)="onFocus(cell.view.seat.id)"
+                  (keydown)="onKeydown($event, cell.view.seat.id)"
+                >
+                  <span class="glyph" aria-hidden="true">{{ cell.glyph }}</span>
+                  <span class="visually-hidden">{{ cell.label }}</span>
+                </button>
+              </td>
+            }
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<section class="legend" aria-labelledby="seat-legend-title">
+  <h2 id="seat-legend-title" class="legend-title">{{ i18n.t('seats.legend.title') }}</h2>
+  <ul>
+    <li>
+      <span class="seat sample" data-state="available" aria-hidden="true"></span
+      >{{ i18n.t('seats.legend.available') }}
+    </li>
+    <li>
+      <span class="seat sample" data-state="available" aria-hidden="true"
+        ><span class="glyph">{{ paidSample() }}</span></span
+      >{{ i18n.t('seats.legend.paid') }}
+    </li>
+    <li>
+      <span class="seat sample" data-state="mine" aria-hidden="true"
+        ><span class="glyph">AY</span></span
+      >{{ i18n.t('seats.legend.mine') }}
+    </li>
+    <li>
+      <span class="seat sample" data-state="occupied" aria-hidden="true"
+        ><span class="glyph">×</span></span
+      >{{ i18n.t('seats.legend.occupied') }}
+    </li>
+    <li>
+      <span class="seat sample" data-state="restricted" aria-hidden="true"
+        ><span class="glyph">⊘</span></span
+      >{{ i18n.t('seats.legend.restricted') }}
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,146 @@
+<section class="stack" aria-labelledby="seats-title">
+  <h1 id="seats-title">{{ i18n.t('seats.title') }}</h1>
+  <p>{{ i18n.t('seats.intro') }}</p>
+
+  @switch (selection.load()) {
+    @case ('loading') {
+      <p class="card loading" role="status">{{ i18n.t('seats.loading') }}</p>
+    }
+    @case ('error') {
+      <div class="alert" role="alert">
+        <p>{{ i18n.t('seats.loadError') }}</p>
+        <button class="btn btn-secondary" type="button" (click)="selection.retryLoad()">
+          {{ i18n.t('actions.retry') }}
+        </button>
+      </div>
+    }
+    @case ('ready') {
+      <ul class="rail" [attr.aria-label]="i18n.t('seats.passengersLabel')">
+        @for (item of rail(); track item.passenger.id) {
+          <li class="card rail-item" [class.active]="item.active">
+            <button
+              class="rail-button"
+              type="button"
+              [attr.aria-pressed]="item.active"
+              [attr.aria-describedby]="'choice-' + item.passenger.id"
+              (click)="selection.choosePassenger(item.passenger.id)"
+            >
+              {{ item.name }}
+            </button>
+            <p class="choice" [id]="'choice-' + item.passenger.id">
+              @if (item.hold) {
+                <span class="mono seat-id">{{
+                  i18n.t('seats.passenger.seat', { seat: item.hold.seatId })
+                }}</span>
+              } @else if (item.random) {
+                {{ i18n.t('seats.passenger.random') }}
+              } @else {
+                {{ i18n.t('seats.passenger.noSeat') }}
+              }
+              @if (item.infantName) {
+                <span class="muted"
+                  >· {{ i18n.t('seats.passenger.infant', { name: item.infantName }) }}</span
+                >
+              }
+            </p>
+            @if (item.hold) {
+              <app-hold-countdown
+                [seatId]="item.hold.seatId"
+                [expiresAt]="item.expiresAt"
+                (expired)="selection.holdExpired(item.passenger.id)"
+              />
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="status-bar">
+        <p class="feed" [attr.data-state]="selection.feedStatus().state">
+          <span class="dot" aria-hidden="true"></span>{{ feedText() }}
+        </p>
+        @if (selection.feedStatus().state === 'offline') {
+          <button class="btn btn-secondary" type="button" (click)="selection.reconnect()">
+            {{ i18n.t('seats.feed.reconnect') }}
+          </button>
+        }
+      </div>
+
+      @if (activeName(); as name) {
+        <h2 class="choosing">{{ i18n.t('seats.choosingFor', { name }) }}</h2>
+        @if (selection.offersRandomSeat) {
+          @if (activeChoice()?.kind === 'random') {
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="selection.chooseSeatInstead(selection.activePassengerId()!)"
+            >
+              {{ i18n.t('seats.random.undo', { name }) }}
+            </button>
+          } @else {
+            <div class="random">
+              <p class="muted">{{ i18n.t('seats.random.hint') }}</p>
+              <button
+                class="btn btn-secondary"
+                type="button"
+                (click)="selection.chooseRandomSeat()"
+              >
+                {{ i18n.t('seats.random.offer') }}
+              </button>
+            </div>
+          }
+        }
+      }
+
+      <!-- One alert for hold problems; focus stays on the map so the user can pick again. -->
+      <div class="problem" role="alert">
+        @if (problemText(); as text) {
+          <p class="alert">{{ text }}</p>
+        }
+      </div>
+      <p class="visually-hidden" role="status">
+        @if (selection.pendingSeatId(); as seat) {
+          {{ i18n.t('seats.holding', { seat }) }}
+        }
+      </p>
+
+      <p class="focused" aria-hidden="true">
+        @if (focusedDescription(); as description) {
+          <span class="muted">{{ i18n.t('seats.focused') }}:</span> {{ description }}
+        }
+      </p>
+
+      @if (selection.seatMap(); as seatMap) {
+        <app-seat-map
+          [cabin]="seatMap.cabin"
+          [views]="selection.views()"
+          [flightNumber]="seatMap.flightNumber"
+          [attr.aria-busy]="selection.pendingSeatId() !== null"
+          (seatChosen)="selection.chooseSeat($event)"
+          (seatFocused)="selection.focusedSeatId.set($event)"
+        />
+      }
+
+      <div class="summary card stack">
+        <p class="total">
+          <span>{{ i18n.t('seats.total') }}</span>
+          <strong class="mono">{{ i18n.formatMoney(selection.total()) }}</strong>
+        </p>
+        @if (blockedReason(); as reason) {
+          <p class="blocked" id="seats-blocked">{{ reason }}</p>
+        }
+        <div class="actions">
+          <a class="btn btn-secondary" routerLink="../passengers">{{ i18n.t('seats.back') }}</a>
+          <button
+            class="btn"
+            type="button"
+            [attr.aria-disabled]="blockedReason() !== null"
+            [attr.aria-describedby]="blockedReason() ? 'seats-blocked' : null"
+            (click)="continue()"
+          >
+            {{ i18n.t('seats.continue') }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+</section>

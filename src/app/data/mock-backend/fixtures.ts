@@ -1,4 +1,6 @@
-import { Airport, Booking } from '../../domain/models';
+import { AirlineId, Airport, Booking, CabinLayout } from '../../domain/models';
+import { CabinSpec, allSeats } from '../../domain/rules/cabin';
+import { seedFrom, seededRandom } from './random';
 
 /**
  * Fictional demo bookings. Departure times are relative to "now" so the
@@ -174,4 +176,49 @@ export function createBookings(now: Date): Booking[] {
       ],
     },
   ];
+}
+
+const ORVENNA_CABIN: CabinSpec = {
+  firstRow: 1,
+  lastRow: 30,
+  columns: ['A', 'B', 'C', 'D', 'E', 'F'],
+  aisleAfter: ['C'],
+  exitRows: [12, 13],
+  extraLegroomRows: [1, 2, 3],
+  overWingRows: { from: 10, to: 16 },
+};
+
+const PIKKO_CABIN: CabinSpec = {
+  firstRow: 1,
+  lastRow: 33,
+  columns: ['A', 'B', 'C', 'D', 'E', 'F'],
+  aisleAfter: ['C'],
+  exitRows: [11, 12],
+  extraLegroomRows: [1, 2],
+  overWingRows: { from: 9, to: 15 },
+};
+
+export const CABIN_BY_AIRLINE: Record<AirlineId, CabinSpec> = {
+  orvenna: ORVENNA_CABIN,
+  pikko: PIKKO_CABIN,
+};
+
+/** Share of seats already taken when the demo starts. */
+const INITIAL_OCCUPANCY = 0.45;
+
+/**
+ * Seats that look free but are taken by "someone else" the moment a passenger tries to
+ * hold them. Makes the seat conflict reproducible for demos and end-to-end tests.
+ */
+export const CONTESTED_SEATS: Readonly<Record<string, string>> = {
+  'OV 402': '3C',
+};
+
+/** Seats already taken on a flight, stable for the same flight number. */
+export function initialOccupiedSeats(flightNumber: string, cabin: CabinLayout): string[] {
+  const random = seededRandom(seedFrom(flightNumber));
+  const contested = CONTESTED_SEATS[flightNumber];
+  return allSeats(cabin)
+    .filter((seat) => seat.id !== contested && random() < INITIAL_OCCUPANCY)
+    .map((seat) => seat.id);
 }

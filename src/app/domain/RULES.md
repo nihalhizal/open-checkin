@@ -11,3 +11,8 @@ All rules here are pure functions with unit tests next to them.
 | Everyone selected needs travel document details before seat selection                      | `rules/passenger-selection.ts` | Only passport-like documents                      |
 | Document number has 6–9 letters or digits                                                  | `rules/travel-document.ts`     | Real formats depend on the issuing country        |
 | Document must be valid on the departure date (UTC)                                         | `rules/travel-document.ts`     | Real rules often require 3–6 months of validity   |
+| Infants sit on an adult's lap and never get their own seat                                 | `rules/seat-eligibility.ts`    | No extra rules per row for infant oxygen masks    |
+| Exit rows need passengers aged 16+ on the departure date (UTC)                             | `rules/seat-eligibility.ts`    | Real rules also ask about ability and language    |
+| Passengers travelling with an infant cannot sit in an exit row                             | `rules/seat-eligibility.ts`    | —                                                 |
+| Seat price depends on the airline's pricing policy (standard seats free, or all paid)      | `rules/seat-pricing.ts`        | No fare classes, dynamic pricing or taxes         |
+| A seat hold lasts 3 minutes; remaining time is rounded up to whole seconds                 | `rules/seat-hold.ts`           | Holds are not extended on activity                |

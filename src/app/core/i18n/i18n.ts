@@ -52,6 +52,16 @@ export class I18n {
     }).format(money.amountMinor / minorUnitsPerMajor(money.currency));
   }
 
+  /** Short form for tight spaces such as a seat: no decimals when the amount is whole. */
+  formatMoneyShort(money: Money): string {
+    const major = money.amountMinor / minorUnitsPerMajor(money.currency);
+    return new Intl.NumberFormat(this.intlLocale(), {
+      style: 'currency',
+      currency: money.currency,
+      maximumFractionDigits: Number.isInteger(major) ? 0 : 2,
+    }).format(major);
+  }
+
   /** Localized country name for an ISO 3166-1 alpha-2 code, e.g. "TR" → "Türkiye". */
   regionName(code: string): string {
     return new Intl.DisplayNames([this.intlLocale()], { type: 'region' }).of(code) ?? code;

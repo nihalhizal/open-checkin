@@ -4,9 +4,17 @@ import {
   isValidOnDeparture,
   normalizeDocumentNumber,
 } from '../../domain/rules/travel-document';
-import { ApiErrorBody, BookingLookupRequest, SaveDocumentRequest } from '../api-contract';
-import { DEMO_ERROR_REFERENCES } from './fixtures';
-import { MockDatabase } from './mock-database';
+import { SeatHold } from '../../domain/models';
+import { findSeat } from '../../domain/rules/cabin';
+import {
+  ApiErrorBody,
+  BookingLookupRequest,
+  HoldSeatRequest,
+  SaveDocumentRequest,
+  SeatMapResponse,
+} from '../api-contract';
+import { CONTESTED_SEATS, DEMO_ERROR_REFERENCES } from './fixtures';
+import { MockDatabase, StoredHold } from './mock-database';
 
 export interface MockRequest {
   readonly method: string;
@@ -21,7 +29,11 @@ export interface MockResponse {
 }
 
 /** Routes a request to a handler. Pure apart from reading the database. */
-export function handleMockRequest(request: MockRequest, db: MockDatabase): MockResponse {
+export function handleMockRequest(
+  request: MockRequest,
+  db: MockDatabase,
+  nowMs: number = Date.now(),
+): MockResponse {
   if (request.method === 'POST' && request.path === '/api/bookings/lookup') {
     return lookupBooking(request.body as BookingLookupRequest, db);
   }
@@ -31,6 +43,20 @@ export function handleMockRequest(request: MockRequest, db: MockDatabase): MockR
   if (request.method === 'PUT' && documentRoute) {
     const [, reference = '', passengerId = ''] = documentRoute;
     return saveDocument(reference, passengerId, request.body as SaveDocumentRequest, db);
+  }
+  const seatMapRoute = /^\/api\/bookings\/([A-Z0-9]+)\/seat-map$/.exec(request.path);
+  if (request.method === 'GET' && seatMapRoute) {
+    return seatMap(seatMapRoute[1] ?? '', db, nowMs);
+  }
+  const holdRoute = /^\/api\/bookings\/([A-Z0-9]+)\/passengers\/([\w-]+)\/hold$/.exec(request.path);
+  if (holdRoute) {
+    const [, reference = '', passengerId = ''] = holdRoute;
+    if (request.method === 'PUT') {
+      return holdSeat(reference, passengerId, request.body as HoldSeatRequest, db, nowMs);
+    }
+    if (request.method === 'DELETE') {
+      return releaseHold(reference, passengerId, db, nowMs);
+    }
   }
   return error(404, 'NOT_IMPLEMENTED', `No mock handler for ${request.method} ${request.path}`);
 }
@@ -78,6 +104,63 @@ function saveDocument(
   const updated = { ...passenger, document: { ...body, number } };
   db.updatePassenger(reference, updated);
   return { status: 200, body: updated };
+}
+
+function seatMap(reference: string, db: MockDatabase, nowMs: number): MockResponse {
+  const booking = db.findBooking(reference);
+  if (!booking) {
+    return error(404, 'BOOKING_NOT_FOUND', 'No booking matches these details');
+  }
+  const { seatMap, holds } = db.seatMapFor(booking, nowMs);
+  const body: SeatMapResponse = { seatMap, holds: holds.map(toSeatHold) };
+  return { status: 200, body };
+}
+
+function holdSeat(
+  reference: string,
+  passengerId: string,
+  body: HoldSeatRequest,
+  db: MockDatabase,
+  nowMs: number,
+): MockResponse {
+  const booking = db.findBooking(reference);
+  const passenger = booking?.passengers.find((p) => p.id === passengerId);
+  if (!booking || !passenger) {
+    return error(404, 'PASSENGER_NOT_FOUND', 'Passenger not found');
+  }
+  const { seatMap } = db.seatMapFor(booking, nowMs);
+  if (!findSeat(seatMap.cabin, body.seatId)) {
+    return error(404, 'SEAT_NOT_FOUND', `Seat ${body.seatId} does not exist`);
+  }
+
+  const flightNumber = booking.flight.number;
+  if (CONTESTED_SEATS[flightNumber] === body.seatId) {
+    // Demo conflict: another passenger wins the race for this seat.
+    db.occupySeat(flightNumber, body.seatId, nowMs);
+  }
+  if (!db.isSeatFree(booking, body.seatId, nowMs)) {
+    return error(409, 'SEAT_TAKEN', `Seat ${body.seatId} was just taken`);
+  }
+
+  return { status: 200, body: toSeatHold(db.holdSeat(booking, passengerId, body.seatId, nowMs)) };
+}
+
+function releaseHold(
+  reference: string,
+  passengerId: string,
+  db: MockDatabase,
+  nowMs: number,
+): MockResponse {
+  const booking = db.findBooking(reference);
+  if (!booking?.passengers.some((p) => p.id === passengerId)) {
+    return error(404, 'PASSENGER_NOT_FOUND', 'Passenger not found');
+  }
+  db.releaseHold(booking, passengerId, nowMs);
+  return { status: 204, body: null };
+}
+
+function toSeatHold(hold: StoredHold): SeatHold {
+  return { seatId: hold.seatId, passengerId: hold.passengerId, expiresAtUtc: hold.expiresAtUtc };
 }
 
 function error(

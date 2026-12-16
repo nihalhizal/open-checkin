@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { createBookings } from '../../data/mock-backend/fixtures';
-import { requireBooking, requireReadyForSeats } from './checkin-guards';
+import { requireBooking, requireReadyForSeats, requireSeatsChosen } from './checkin-guards';
 import { CheckinStore } from './checkin-store';
 
 @Component({ template: 'page' })
@@ -98,5 +98,47 @@ describe('requireReadyForSeats', () => {
     await harness.navigateByUrl('/pikko/seats');
 
     expect(router.url).toBe('/pikko/seats');
+  });
+});
+
+describe('requireSeatsChosen', () => {
+  async function navigateToReview(setup: (store: CheckinStore) => void) {
+    TestBed.configureTestingModule({
+      providers: [
+        CheckinStore,
+        provideRouter([
+          {
+            path: 'orvenna',
+            children: [
+              { path: 'find', component: Page },
+              { path: 'passengers', component: Page },
+              { path: 'seats', component: Page },
+              { path: 'review', component: Page, canActivate: [requireSeatsChosen] },
+            ],
+          },
+        ]),
+      ],
+    });
+    setup(TestBed.inject(CheckinStore));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/orvenna/review');
+    return TestBed.inject(Router).url;
+  }
+
+  const booking = (reference: string) =>
+    createBookings(new Date()).find((b) => b.reference === reference)!;
+
+  it('sends passengers without a seat back to seat selection', async () => {
+    expect(await navigateToReview((store) => store.startSession(booking('ORV9CF')))).toBe(
+      '/orvenna/seats',
+    );
+  });
+
+  it('lets everyone with a seat through', async () => {
+    const url = await navigateToReview((store) => {
+      store.startSession(booking('ORV9CF'));
+      store.chooseRandomSeat('p1');
+    });
+    expect(url).toBe('/orvenna/review');
   });
 });
