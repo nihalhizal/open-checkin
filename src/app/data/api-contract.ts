@@ -1,4 +1,4 @@
-import { AirlineId, Booking, Passenger, TravelDocument } from '../domain/models';
+import { AirlineId, Booking, Passenger, SeatHold, SeatMap, TravelDocument } from '../domain/models';
 
 /** Request and error shapes shared by the API client and the mock backend. */
 
@@ -13,10 +13,24 @@ export type BookingLookupResponse = Booking;
 export type SaveDocumentRequest = TravelDocument;
 export type SaveDocumentResponse = Passenger;
 
+export interface SeatMapResponse {
+  readonly seatMap: SeatMap;
+  /** Holds this booking already has, so a reload does not lose them. */
+  readonly holds: readonly SeatHold[];
+}
+
+export interface HoldSeatRequest {
+  readonly seatId: string;
+}
+
+export type HoldSeatResponse = SeatHold;
+
 export type ApiErrorCode =
   | 'BOOKING_NOT_FOUND'
   | 'PASSENGER_NOT_FOUND'
   | 'INVALID_DOCUMENT'
+  | 'SEAT_NOT_FOUND'
+  | 'SEAT_TAKEN'
   | 'INTERNAL_ERROR'
   | 'NOT_IMPLEMENTED';
 

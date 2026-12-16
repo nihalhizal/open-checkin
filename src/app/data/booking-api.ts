@@ -5,11 +5,13 @@ import {
   ApiErrorBody,
   BookingLookupRequest,
   BookingLookupResponse,
+  HoldSeatResponse,
   SaveDocumentRequest,
   SaveDocumentResponse,
+  SeatMapResponse,
 } from './api-contract';
 
-export type ApiFailure = 'not-found' | 'invalid' | 'server' | 'network';
+export type ApiFailure = 'not-found' | 'invalid' | 'conflict' | 'server' | 'network';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
@@ -29,6 +31,24 @@ export class BookingApi {
       document,
     );
   }
+
+  seatMap(reference: string): Observable<SeatMapResponse> {
+    return this.http.get<SeatMapResponse>(
+      `/api/bookings/${encodeURIComponent(reference)}/seat-map`,
+    );
+  }
+
+  holdSeat(reference: string, passengerId: string, seatId: string): Observable<HoldSeatResponse> {
+    return this.http.put<HoldSeatResponse>(this.holdUrl(reference, passengerId), { seatId });
+  }
+
+  releaseHold(reference: string, passengerId: string): Observable<void> {
+    return this.http.delete<void>(this.holdUrl(reference, passengerId));
+  }
+
+  private holdUrl(reference: string, passengerId: string): string {
+    return `/api/bookings/${encodeURIComponent(reference)}/passengers/${encodeURIComponent(passengerId)}/hold`;
+  }
 }
 
 /** Maps any error from the HTTP layer to the few cases the UI distinguishes. */
@@ -46,6 +66,8 @@ export function toApiFailure(error: unknown): ApiFailure {
       return 'not-found';
     case 'INVALID_DOCUMENT':
       return 'invalid';
+    case 'SEAT_TAKEN':
+      return 'conflict';
     default:
       return 'server';
   }
