@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Booking, Passenger, SeatHold } from '../../domain/models';
+import { BoardingPass, Booking, Money, Passenger, SeatHold } from '../../domain/models';
 import {
   Selection,
   checkinReadiness,
@@ -23,9 +23,13 @@ export class CheckinStore {
   private readonly bookingState = signal<Booking | null>(null);
   private readonly selectionState = signal<Selection>(new Set());
   private readonly choicesState = signal<SeatChoices>(new Map());
+  private readonly passesState = signal<readonly BoardingPass[]>([]);
 
   readonly booking = this.bookingState.asReadonly();
   readonly selection = this.selectionState.asReadonly();
+  readonly boardingPasses = this.passesState.asReadonly();
+  /** True once check-in is confirmed; the earlier steps are closed from then on. */
+  readonly checkedIn = computed(() => this.passesState().length > 0);
 
   readonly hasBooking = computed(() => this.bookingState() !== null);
   private readonly passengers = computed(() => this.bookingState()?.passengers ?? []);
@@ -53,10 +57,17 @@ export class CheckinStore {
     this.bookingState.set(booking);
     this.selectionState.set(initialSelection(booking.passengers));
     this.choicesState.set(new Map());
+    this.passesState.set([]);
   }
 
-  setHold(hold: SeatHold): void {
-    this.setChoice(hold.passengerId, { kind: 'seat', hold });
+  /** Applies a confirmed check-in: the updated booking and its boarding passes. */
+  completeCheckIn(booking: Booking, passes: readonly BoardingPass[]): void {
+    this.bookingState.set(booking);
+    this.passesState.set(passes);
+  }
+
+  setHold(hold: SeatHold, price: Money): void {
+    this.setChoice(hold.passengerId, { kind: 'seat', hold, price });
   }
 
   chooseRandomSeat(passengerId: string): void {

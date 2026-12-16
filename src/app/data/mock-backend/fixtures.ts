@@ -21,6 +21,12 @@ function at(now: Date, hoursFromNow: number): string {
   return time.toISOString();
 }
 
+/** A stable, made-up departure gate per flight. */
+export function gateFor(flightNumber: string): string {
+  const seed = seedFrom(flightNumber);
+  return `${'ABC'[seed % 3]}${(seed % 24) + 1}`;
+}
+
 /** Booking references that make the mock API fail on purpose. */
 export const DEMO_ERROR_REFERENCES = {
   serverError: 'ERR500',

@@ -3,7 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { createBookings } from '../../data/mock-backend/fixtures';
-import { requireBooking, requireReadyForSeats, requireSeatsChosen } from './checkin-guards';
+import {
+  requireBooking,
+  requireCheckedIn,
+  requireReadyForSeats,
+  requireSeatsChosen,
+} from './checkin-guards';
 import { CheckinStore } from './checkin-store';
 
 @Component({ template: 'page' })
@@ -140,5 +145,54 @@ describe('requireSeatsChosen', () => {
       store.chooseRandomSeat('p1');
     });
     expect(url).toBe('/orvenna/review');
+  });
+});
+
+describe('after check-in', () => {
+  async function navigate(url: string, checkedIn: boolean) {
+    TestBed.configureTestingModule({
+      providers: [
+        CheckinStore,
+        provideRouter([
+          {
+            path: 'orvenna',
+            children: [
+              { path: 'find', component: Page },
+              { path: 'passengers', component: Page },
+              { path: 'seats', component: Page, canActivate: [requireReadyForSeats] },
+              { path: 'review', component: Page, canActivate: [requireSeatsChosen] },
+              { path: 'boarding-pass', component: Page, canActivate: [requireCheckedIn] },
+            ],
+          },
+        ]),
+      ],
+    });
+    const store = TestBed.inject(CheckinStore);
+    const booking = createBookings(new Date()).find((b) => b.reference === 'ORV9CF')!;
+    store.startSession(booking);
+    if (checkedIn) {
+      store.completeCheckIn(booking, [
+        {
+          passengerId: 'p1',
+          seatId: '20C',
+          seatAssigned: false,
+          sequence: 1,
+          boardingGroup: 1,
+          gate: 'B1',
+          boardingUtc: booking.flight.departureUtc,
+        },
+      ]);
+    }
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    return TestBed.inject(Router).url;
+  }
+
+  it('sends seats and review to the boarding pass once checked in', async () => {
+    expect(await navigate('/orvenna/seats', true)).toBe('/orvenna/boarding-pass');
+  });
+
+  it('does not show boarding passes before check-in', async () => {
+    expect(await navigate('/orvenna/boarding-pass', false)).toBe('/orvenna/seats');
   });
 });

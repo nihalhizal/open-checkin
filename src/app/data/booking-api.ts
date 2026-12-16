@@ -5,13 +5,15 @@ import {
   ApiErrorBody,
   BookingLookupRequest,
   BookingLookupResponse,
+  CheckInRequest,
+  CheckInResponse,
   HoldSeatResponse,
   SaveDocumentRequest,
   SaveDocumentResponse,
   SeatMapResponse,
 } from './api-contract';
 
-export type ApiFailure = 'not-found' | 'invalid' | 'conflict' | 'server' | 'network';
+export type ApiFailure = 'not-found' | 'invalid' | 'conflict' | 'expired' | 'server' | 'network';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
@@ -46,6 +48,13 @@ export class BookingApi {
     return this.http.delete<void>(this.holdUrl(reference, passengerId));
   }
 
+  checkIn(reference: string, request: CheckInRequest): Observable<CheckInResponse> {
+    return this.http.post<CheckInResponse>(
+      `/api/bookings/${encodeURIComponent(reference)}/check-in`,
+      request,
+    );
+  }
+
   private holdUrl(reference: string, passengerId: string): string {
     return `/api/bookings/${encodeURIComponent(reference)}/passengers/${encodeURIComponent(passengerId)}/hold`;
   }
@@ -67,7 +76,10 @@ export function toApiFailure(error: unknown): ApiFailure {
     case 'INVALID_DOCUMENT':
       return 'invalid';
     case 'SEAT_TAKEN':
+    case 'NO_SEATS_LEFT':
       return 'conflict';
+    case 'HOLD_EXPIRED':
+      return 'expired';
     default:
       return 'server';
   }

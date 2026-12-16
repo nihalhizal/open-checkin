@@ -1,0 +1,103 @@
+<section class="stack" aria-labelledby="boarding-title">
+  <h1 id="boarding-title">{{ i18n.t('boarding.title') }}</h1>
+  <p class="no-print">{{ i18n.t('boarding.intro') }}</p>
+
+  <div class="actions no-print">
+    <button class="btn" type="button" (click)="print()">{{ i18n.t('boarding.print') }}</button>
+    <a class="btn btn-secondary" routerLink="../find">{{ i18n.t('boarding.newCheckin') }}</a>
+  </div>
+
+  @if (flight(); as flight) {
+    @for (item of passes(); track item.pass.passengerId) {
+      <article class="pass" [attr.aria-labelledby]="'pass-' + item.pass.passengerId">
+        <header class="pass-band">
+          <img [src]="brand.logoSrc" alt="" width="32" height="32" />
+          <span class="airline">{{ brand.name }}</span>
+          <h2 class="pass-title" [id]="'pass-' + item.pass.passengerId">
+            {{ i18n.t('boarding.passLabel', { name: item.name }) }}
+          </h2>
+        </header>
+
+        <div class="pass-body">
+          <div class="main">
+            <p class="label">{{ i18n.t('boarding.passenger') }}</p>
+            <p class="passenger-name">{{ item.name }}</p>
+            @if (item.infantName) {
+              <p class="note">{{ i18n.t('boarding.infant', { name: item.infantName }) }}</p>
+            }
+
+            <div class="route">
+              <p>
+                <span class="label">{{ i18n.t('boarding.from') }}</span>
+                <span class="code mono">{{ flight.origin.code }}</span>
+                <span class="city">{{ flight.origin.city }}</span>
+              </p>
+              <span class="plane" aria-hidden="true">✈</span>
+              <p>
+                <span class="label">{{ i18n.t('boarding.to') }}</span>
+                <span class="code mono">{{ flight.destination.code }}</span>
+                <span class="city">{{ flight.destination.city }}</span>
+              </p>
+            </div>
+
+            <dl class="facts">
+              <div>
+                <dt>{{ i18n.t('boarding.flight') }}</dt>
+                <dd class="mono">{{ flight.number }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.date') }}</dt>
+                <dd>{{ item.date }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.boardingTime') }}</dt>
+                <dd class="mono strong">{{ item.boarding }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.departs') }}</dt>
+                <dd class="mono">{{ item.departs }}</dd>
+              </div>
+            </dl>
+            <p class="note">{{ i18n.t('boarding.timesLocal', { city: flight.origin.city }) }}</p>
+          </div>
+
+          <div class="stub">
+            <dl class="facts stub-facts">
+              <div class="seat">
+                <dt>{{ i18n.t('boarding.seat') }}</dt>
+                <dd class="mono">{{ item.pass.seatId }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.gate') }}</dt>
+                <dd class="mono">{{ item.pass.gate }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.group') }}</dt>
+                <dd class="mono">{{ item.pass.boardingGroup }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.sequence') }}</dt>
+                <dd class="mono">{{ item.pass.sequence }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t('boarding.reference') }}</dt>
+                <dd class="mono">{{ item.reference }}</dd>
+              </div>
+            </dl>
+            @if (item.pass.seatAssigned) {
+              <p class="note">{{ i18n.t('boarding.assigned') }}</p>
+            }
+          </div>
+        </div>
+
+        <footer class="pass-footer">
+          <p>
+            <span class="label">{{ i18n.t('boarding.code') }}</span>
+            <span class="mono boarding-code">{{ item.code }}</span>
+          </p>
+          <p class="demo">{{ i18n.t('boarding.demo') }}</p>
+        </footer>
+      </article>
+    }
+  }
+</section>

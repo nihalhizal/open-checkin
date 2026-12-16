@@ -1,4 +1,12 @@
-import { AirlineId, Booking, Passenger, SeatHold, SeatMap, TravelDocument } from '../domain/models';
+import {
+  AirlineId,
+  BoardingPass,
+  Booking,
+  Passenger,
+  SeatHold,
+  SeatMap,
+  TravelDocument,
+} from '../domain/models';
 
 /** Request and error shapes shared by the API client and the mock backend. */
 
@@ -25,12 +33,28 @@ export interface HoldSeatRequest {
 
 export type HoldSeatResponse = SeatHold;
 
+export interface CheckInRequest {
+  /** Everyone checking in now, infants included. */
+  readonly passengerIds: readonly string[];
+  /** Passengers who asked for a free seat assigned by the airline. */
+  readonly randomSeatPassengerIds: readonly string[];
+}
+
+export interface CheckInResponse {
+  /** The booking with these passengers marked as checked in. */
+  readonly booking: Booking;
+  readonly boardingPasses: readonly BoardingPass[];
+}
+
 export type ApiErrorCode =
   | 'BOOKING_NOT_FOUND'
   | 'PASSENGER_NOT_FOUND'
   | 'INVALID_DOCUMENT'
   | 'SEAT_NOT_FOUND'
   | 'SEAT_TAKEN'
+  | 'HOLD_EXPIRED'
+  | 'NO_SEATS_LEFT'
+  | 'INVALID_SELECTION'
   | 'INTERNAL_ERROR'
   | 'NOT_IMPLEMENTED';
 

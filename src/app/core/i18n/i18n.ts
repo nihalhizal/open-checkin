@@ -77,6 +77,15 @@ export class I18n {
     }).format(new Date(isoDateOrInstant));
   }
 
+  /** Hours and minutes of an instant in a given time zone, e.g. "07:35". */
+  formatTime(isoInstant: string, timeZone: string): string {
+    return new Intl.DateTimeFormat(this.intlLocale(), {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(isoInstant));
+  }
+
   /** Formats an instant in the time zone of the place it happens (e.g. departure airport). */
   formatDateTime(isoInstant: string, timeZone: string): string {
     return new Intl.DateTimeFormat(this.intlLocale(), {

@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../../../core/i18n/i18n';
 import { MessageKey } from '../../../core/i18n/messages/en';
 
-export const CHECKIN_STEPS = ['find', 'passengers', 'seats', 'review'] as const;
+export const CHECKIN_STEPS = ['find', 'passengers', 'seats', 'review', 'boarding-pass'] as const;
 export type CheckinStep = (typeof CHECKIN_STEPS)[number];
 
 const STEP_LABELS: Record<CheckinStep, MessageKey> = {
@@ -10,6 +10,7 @@ const STEP_LABELS: Record<CheckinStep, MessageKey> = {
   passengers: 'steps.passengers',
   seats: 'steps.seats',
   review: 'steps.review',
+  'boarding-pass': 'steps.boardingPass',
 };
 
 @Component({

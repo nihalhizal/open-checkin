@@ -18,6 +18,9 @@ export const requireReadyForSeats: CanActivateFn = (route) => {
   if (!store.hasBooking()) {
     return stepUrl(route, 'find');
   }
+  if (store.checkedIn()) {
+    return stepUrl(route, 'boarding-pass');
+  }
   return store.readiness().ready || stepUrl(route, 'passengers');
 };
 
@@ -27,8 +30,17 @@ export const requireSeatsChosen: CanActivateFn = (route) => {
   if (!store.hasBooking()) {
     return stepUrl(route, 'find');
   }
+  if (store.checkedIn()) {
+    return stepUrl(route, 'boarding-pass');
+  }
   if (!store.readiness().ready) {
     return stepUrl(route, 'passengers');
   }
   return store.seatsComplete() || stepUrl(route, 'seats');
+};
+
+/** Boarding passes exist only after check-in is confirmed. */
+export const requireCheckedIn: CanActivateFn = (route) => {
+  const store = inject(CheckinStore);
+  return store.checkedIn() || stepUrl(route, store.hasBooking() ? 'review' : 'find');
 };

@@ -47,6 +47,7 @@ describe('CheckinStore', () => {
 });
 
 describe('CheckinStore seat choices', () => {
+  const FREE = { amountMinor: 0, currency: 'EUR' } as const;
   const hold = (passengerId: string, seatId: string) => ({
     seatId,
     passengerId,
@@ -59,7 +60,7 @@ describe('CheckinStore seat choices', () => {
     expect(store.seatPassengers().map((p) => p.firstName)).toEqual(['Elif']);
     expect(store.passengersWithoutSeat().map((p) => p.firstName)).toEqual(['Elif']);
 
-    store.setHold(hold('p1', '7C'));
+    store.setHold(hold('p1', '7C'), FREE);
     expect(store.passengersWithoutSeat()).toEqual([]);
   });
 
@@ -67,7 +68,7 @@ describe('CheckinStore seat choices', () => {
     const store = storeWith('ORV9CF');
     expect(store.seatsComplete()).toBe(false);
 
-    store.setHold(hold('p1', '7C'));
+    store.setHold(hold('p1', '7C'), FREE);
     expect(store.seatsComplete()).toBe(true);
   });
 
@@ -84,17 +85,46 @@ describe('CheckinStore seat choices', () => {
   it('ignores choices of passengers who were deselected', () => {
     const store = storeWith('ORV7K2');
     store.toggle('p2');
-    store.setHold(hold('p2', '7C'));
+    store.setHold(hold('p2', '7C'), FREE);
 
     expect(store.seatChoices().has('p2')).toBe(false);
   });
 
   it('forgets seat choices when a new session starts', () => {
     const store = storeWith('ORV3IN');
-    store.setHold(hold('p1', '7C'));
+    store.setHold(hold('p1', '7C'), FREE);
 
     store.startSession(createBookings(new Date()).find((b) => b.reference === 'ORV3IN')!);
 
     expect(store.seatChoices().size).toBe(0);
+  });
+});
+
+describe('CheckinStore after check-in', () => {
+  it('keeps the boarding passes and the updated booking, until a new session starts', () => {
+    const store = storeWith('ORV9CF');
+    const booking = store.booking()!;
+    const checkedInBooking = {
+      ...booking,
+      passengers: booking.passengers.map((p) => ({ ...p, checkedIn: true })),
+    };
+    const pass = {
+      passengerId: 'p1',
+      seatId: '20C',
+      seatAssigned: false,
+      sequence: 80,
+      boardingGroup: 1,
+      gate: 'B11',
+      boardingUtc: '2026-12-17T01:30:00.000Z',
+    };
+
+    store.completeCheckIn(checkedInBooking, [pass]);
+
+    expect(store.checkedIn()).toBe(true);
+    expect(store.boardingPasses()).toEqual([pass]);
+    expect(store.booking()?.passengers[0]?.checkedIn).toBe(true);
+
+    store.startSession(booking);
+    expect(store.checkedIn()).toBe(false);
   });
 });
