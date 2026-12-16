@@ -1,0 +1,87 @@
+<form
+  class="details stack"
+  novalidate
+  [attr.aria-labelledby]="idPrefix() + '-title'"
+  [attr.aria-busy]="detailsForm().submitting()"
+  (submit)="onSubmit($event)"
+>
+  <h2 class="title" [id]="idPrefix() + '-title'">
+    {{ i18n.t('details.title', { name: fullName() }) }}
+  </h2>
+
+  @let number = detailsForm.number();
+  <div class="field">
+    <label [for]="idPrefix() + '-number'">{{ i18n.t('details.number.label') }}</label>
+    <span class="hint" [id]="idPrefix() + '-number-hint'">{{ i18n.t('details.number.hint') }}</span>
+    <input
+      class="mono"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      [id]="idPrefix() + '-number'"
+      [formField]="detailsForm.number"
+      [attr.aria-invalid]="number.touched() && number.invalid()"
+      [attr.aria-describedby]="
+        idPrefix() +
+        '-number-hint' +
+        (number.touched() && number.invalid() ? ' ' + idPrefix() + '-number-error' : '')
+      "
+    />
+    @if (number.touched() && number.errors()[0]; as error) {
+      <span class="error" [id]="idPrefix() + '-number-error'">{{ error.message }}</span>
+    }
+  </div>
+
+  @let nationality = detailsForm.nationality();
+  <div class="field">
+    <label [for]="idPrefix() + '-nationality'">{{ i18n.t('details.nationality.label') }}</label>
+    <select
+      [id]="idPrefix() + '-nationality'"
+      [formField]="detailsForm.nationality"
+      [attr.aria-invalid]="nationality.touched() && nationality.invalid()"
+      [attr.aria-describedby]="
+        nationality.touched() && nationality.invalid() ? idPrefix() + '-nationality-error' : null
+      "
+    >
+      <option value="">{{ i18n.t('details.nationality.placeholder') }}</option>
+      @for (country of nationalities(); track country.code) {
+        <option [value]="country.code">{{ country.name }}</option>
+      }
+    </select>
+    @if (nationality.touched() && nationality.errors()[0]; as error) {
+      <span class="error" [id]="idPrefix() + '-nationality-error'">{{ error.message }}</span>
+    }
+  </div>
+
+  @let expiry = detailsForm.expiryDate();
+  <div class="field">
+    <label [for]="idPrefix() + '-expiry'">{{ i18n.t('details.expiry.label') }}</label>
+    <span class="hint" [id]="idPrefix() + '-expiry-hint'">{{
+      i18n.t('details.expiry.hint', { date: departureDate() })
+    }}</span>
+    <input
+      type="date"
+      [id]="idPrefix() + '-expiry'"
+      [formField]="detailsForm.expiryDate"
+      [attr.aria-invalid]="expiry.touched() && expiry.invalid()"
+      [attr.aria-describedby]="
+        idPrefix() +
+        '-expiry-hint' +
+        (expiry.touched() && expiry.invalid() ? ' ' + idPrefix() + '-expiry-error' : '')
+      "
+    />
+    @if (expiry.touched() && expiry.errors()[0]; as error) {
+      <span class="error" [id]="idPrefix() + '-expiry-error'">{{ error.message }}</span>
+    }
+  </div>
+
+  @if (saveFailed()) {
+    <div class="alert" role="alert">
+      <p>{{ i18n.t('errors.server') }}</p>
+    </div>
+  }
+
+  <button class="btn btn-secondary" type="submit" [disabled]="detailsForm().submitting()">
+    {{ detailsForm().submitting() ? i18n.t('details.saving') : i18n.t('details.save') }}
+  </button>
+</form>

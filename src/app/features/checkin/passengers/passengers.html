@@ -15,18 +15,61 @@
         [attr.aria-label]="i18n.t('passengers.listLabel', { reference: booking.reference })"
       >
         @for (row of rows(); track row.passenger.id) {
-          <li class="card passenger" [class]="row.status">
-            <p class="name">{{ row.passenger.firstName }} {{ row.passenger.lastName }}</p>
-            <p class="type">{{ i18n.t(row.typeKey) }}</p>
-            <p class="status">
+          <li class="card passenger" [class]="row.status" [class.selected]="row.selected">
+            <div class="head">
+              @if (row.status === 'checkedIn') {
+                <p class="name">{{ row.name }}</p>
+              } @else {
+                <input
+                  type="checkbox"
+                  [id]="'select-' + row.passenger.id"
+                  [checked]="row.selected"
+                  [attr.aria-describedby]="'status-' + row.passenger.id"
+                  (change)="store.toggle(row.passenger.id)"
+                />
+                <label class="name" [for]="'select-' + row.passenger.id">{{ row.name }}</label>
+              }
+              <p class="type">{{ i18n.t(row.typeKey) }}</p>
+            </div>
+
+            <p class="status" [id]="'status-' + row.passenger.id">
               <span class="icon" aria-hidden="true">{{
                 row.status === 'missing' ? '!' : '✓'
               }}</span>
               {{ statusLabel(row.status) }}
+              @if (row.adultName) {
+                <span class="muted"
+                  >· {{ i18n.t('passengers.infantWith', { name: row.adultName }) }}</span
+                >
+              }
             </p>
+
+            @if (row.selected && row.status === 'missing') {
+              <app-passenger-details-form
+                [passenger]="row.passenger"
+                [bookingReference]="booking.reference"
+                [flight]="booking.flight"
+                (saved)="onSaved($event)"
+              />
+            }
           </li>
         }
       </ul>
+
+      <div class="actions stack">
+        @if (blockedReason(); as reason) {
+          <p class="blocked" id="continue-blocked">{{ reason }}</p>
+        }
+        <button
+          class="btn"
+          type="button"
+          [attr.aria-disabled]="blockedReason() !== null"
+          [attr.aria-describedby]="blockedReason() ? 'continue-blocked' : null"
+          (click)="continue()"
+        >
+          {{ i18n.t('passengers.continue') }}
+        </button>
+      </div>
     }
   </section>
 }

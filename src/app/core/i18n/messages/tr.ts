@@ -53,6 +53,35 @@ export const tr: Messages = {
   'passengers.empty.body': 'Bu rezervasyondaki herkesin check-in işlemi tamamlanmış.',
   'passengers.findAnother': 'Başka bir rezervasyon bul',
 
+  'details.title': '{name} için pasaport bilgileri',
+  'details.number.label': 'Pasaport numarası',
+  'details.number.hint': 'Pasaportta yazdığı gibi 6–9 harf veya rakam',
+  'details.nationality.label': 'Uyruk',
+  'details.nationality.placeholder': 'Bir ülke seçin',
+  'details.expiry.label': 'Son geçerlilik tarihi',
+  'details.expiry.hint': 'Kalkış tarihinizde ({date}) hâlâ geçerli olmalı',
+  'details.save': 'Bilgileri kaydet',
+  'details.saving': 'Kaydediliyor…',
+  'details.saved': '{name} için pasaport bilgileri kaydedildi.',
+
+  'validation.numberRequired': 'Pasaport numarasını girin.',
+  'validation.numberFormat': 'Pasaport numarası 6–9 harf veya rakamdan oluşur.',
+  'validation.nationalityRequired': 'Uyruğu seçin.',
+  'validation.expiryRequired': 'Son geçerlilik tarihini girin.',
+  'validation.expiryBeforeDeparture':
+    'Bu pasaportun süresi {date} tarihli uçuşunuzdan önce doluyor.',
+
+  'passengers.select': '{name} için check-in yap',
+  'passengers.infantWith': '{name} ile seyahat ediyor',
+  'passengers.continue': 'Koltuk seçimine geç',
+  'passengers.blocked.noneSelected': 'Devam etmek için en az bir yolcu seçin.',
+  'passengers.blocked.detailsMissing':
+    'Devam etmek için {names} için pasaport bilgilerini tamamlayın.',
+
+  'seats.title': 'Koltuk seçin',
+  'seats.comingSoon': 'Etkileşimli koltuk haritası bir sonraki aşamada geliyor.',
+  'seats.back': 'Yolculara dön',
+
   'flight.summary': '{origin} – {destination} arası {number} sefer sayılı uçuş',
   'flight.departs': 'Kalkış',
   'flight.arrives': 'Varış',

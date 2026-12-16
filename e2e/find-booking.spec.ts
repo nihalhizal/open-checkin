@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
+import { useEnglish } from './helpers';
 
-test.beforeEach(async ({ page }) => {
-  // Start every test in English, independent of the brand default.
-  await page.addInitScript(() => localStorage.setItem('open-checkin.locale', 'en'));
-});
+test.beforeEach(async ({ page }) => useEnglish(page));
 
 test('finds a booking and lists its passengers', async ({ page }) => {
   await page.goto('/');

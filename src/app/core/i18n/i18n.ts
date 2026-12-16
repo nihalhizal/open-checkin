@@ -52,6 +52,21 @@ export class I18n {
     }).format(money.amountMinor / minorUnitsPerMajor(money.currency));
   }
 
+  /** Localized country name for an ISO 3166-1 alpha-2 code, e.g. "TR" → "Türkiye". */
+  regionName(code: string): string {
+    return new Intl.DisplayNames([this.intlLocale()], { type: 'region' }).of(code) ?? code;
+  }
+
+  /** Formats a calendar date (YYYY-MM-DD or an instant) without a time. */
+  formatDate(isoDateOrInstant: string, timeZone = 'UTC'): string {
+    return new Intl.DateTimeFormat(this.intlLocale(), {
+      timeZone,
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(isoDateOrInstant));
+  }
+
   /** Formats an instant in the time zone of the place it happens (e.g. departure airport). */
   formatDateTime(isoInstant: string, timeZone: string): string {
     return new Intl.DateTimeFormat(this.intlLocale(), {

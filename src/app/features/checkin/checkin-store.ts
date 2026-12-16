@@ -1,21 +1,54 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Booking } from '../../domain/models';
+import { Booking, Passenger } from '../../domain/models';
+import {
+  Selection,
+  checkinReadiness,
+  initialSelection,
+  toggleSelection,
+} from '../../domain/rules/passenger-selection';
 
 /**
  * State of one check-in session. Provided per brand route, so each airline
  * has its own instance and nothing leaks between brands.
+ * Business decisions are delegated to pure functions in domain/rules.
  */
 @Injectable()
 export class CheckinStore {
   private readonly bookingState = signal<Booking | null>(null);
+  private readonly selectionState = signal<Selection>(new Set());
 
   readonly booking = this.bookingState.asReadonly();
+  readonly selection = this.selectionState.asReadonly();
+
   readonly hasBooking = computed(() => this.bookingState() !== null);
-  readonly pendingPassengers = computed(
-    () => this.bookingState()?.passengers.filter((p) => !p.checkedIn) ?? [],
+  private readonly passengers = computed(() => this.bookingState()?.passengers ?? []);
+
+  readonly pendingPassengers = computed(() => this.passengers().filter((p) => !p.checkedIn));
+  readonly selectedPassengers = computed(() =>
+    this.passengers().filter((p) => this.selectionState().has(p.id)),
   );
+  readonly readiness = computed(() => checkinReadiness(this.passengers(), this.selectionState()));
 
   startSession(booking: Booking): void {
     this.bookingState.set(booking);
+    this.selectionState.set(initialSelection(booking.passengers));
+  }
+
+  toggle(passengerId: string): void {
+    this.selectionState.update((selection) =>
+      toggleSelection(this.passengers(), selection, passengerId),
+    );
+  }
+
+  /** Applies a passenger returned by the API after a successful save. */
+  replacePassenger(updated: Passenger): void {
+    this.bookingState.update((booking) =>
+      booking
+        ? {
+            ...booking,
+            passengers: booking.passengers.map((p) => (p.id === updated.id ? updated : p)),
+          }
+        : booking,
+    );
   }
 }

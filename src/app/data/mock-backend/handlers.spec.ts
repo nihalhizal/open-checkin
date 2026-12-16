@@ -39,3 +39,59 @@ describe('mock backend: booking lookup', () => {
     expect((response.body as ApiErrorBody).code).toBe('NOT_IMPLEMENTED');
   });
 });
+
+describe('mock backend: save travel document', () => {
+  const departureOf = (db: MockDatabase) => db.findBooking('ORV7K2')!.flight.departureUtc;
+  const save = (db: MockDatabase, passengerId: string, body: object) =>
+    handleMockRequest(
+      { method: 'PUT', path: `/api/bookings/ORV7K2/passengers/${passengerId}/document`, body },
+      db,
+    );
+
+  it('stores a normalized document and returns the updated passenger', () => {
+    const db = new MockDatabase();
+    const response = save(db, 'p2', {
+      number: ' u 7654321 ',
+      nationality: 'TR',
+      expiryDate: '2035-01-01',
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: 'p2', document: { number: 'U7654321' } });
+    expect(db.findBooking('ORV7K2')!.passengers[1]!.document?.number).toBe('U7654321');
+  });
+
+  it('rejects a document that expires before departure, naming the field', () => {
+    const db = new MockDatabase();
+    const dayBefore = new Date(new Date(departureOf(db)).getTime() - 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+
+    const response = save(db, 'p2', {
+      number: 'U7654321',
+      nationality: 'TR',
+      expiryDate: dayBefore,
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({ code: 'INVALID_DOCUMENT', field: 'expiryDate' });
+  });
+
+  it('rejects an invalid document number', () => {
+    const response = save(new MockDatabase(), 'p2', {
+      number: '12',
+      nationality: 'TR',
+      expiryDate: '2035-01-01',
+    });
+    expect(response.body).toMatchObject({ code: 'INVALID_DOCUMENT', field: 'number' });
+  });
+
+  it('returns 404 for an unknown passenger', () => {
+    const response = save(new MockDatabase(), 'p9', {
+      number: 'U7654321',
+      nationality: 'TR',
+      expiryDate: '2035-01-01',
+    });
+    expect(response.status).toBe(404);
+  });
+});
