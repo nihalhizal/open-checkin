@@ -30,3 +30,13 @@ describe('toApiFailure for document saves', () => {
     ).toBe('not-found');
   });
 });
+
+describe('toApiFailure for check-in', () => {
+  it('tells an expired seat hold apart from other conflicts', () => {
+    const failure = (code: string) =>
+      toApiFailure(new HttpErrorResponse({ status: 409, error: { code } }));
+    expect(failure('HOLD_EXPIRED')).toBe('expired');
+    expect(failure('NO_SEATS_LEFT')).toBe('conflict');
+    expect(failure('INVALID_SELECTION')).toBe('server');
+  });
+});

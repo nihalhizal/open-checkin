@@ -4,17 +4,26 @@ import {
   isValidOnDeparture,
   normalizeDocumentNumber,
 } from '../../domain/rules/travel-document';
-import { SeatHold } from '../../domain/models';
+import { BoardingPass, Booking, SeatHold } from '../../domain/models';
+import {
+  assignRandomSeats,
+  boardingGroup,
+  boardingTimeUtc,
+  randomSeatCandidates,
+} from '../../domain/rules/boarding';
 import { findSeat } from '../../domain/rules/cabin';
 import {
   ApiErrorBody,
   BookingLookupRequest,
+  CheckInRequest,
+  CheckInResponse,
   HoldSeatRequest,
   SaveDocumentRequest,
   SeatMapResponse,
 } from '../api-contract';
-import { CONTESTED_SEATS, DEMO_ERROR_REFERENCES } from './fixtures';
+import { CONTESTED_SEATS, DEMO_ERROR_REFERENCES, gateFor } from './fixtures';
 import { MockDatabase, StoredHold } from './mock-database';
+import { seedFrom, seededRandom } from './random';
 
 export interface MockRequest {
   readonly method: string;
@@ -57,6 +66,10 @@ export function handleMockRequest(
     if (request.method === 'DELETE') {
       return releaseHold(reference, passengerId, db, nowMs);
     }
+  }
+  const checkInRoute = /^\/api\/bookings\/([A-Z0-9]+)\/check-in$/.exec(request.path);
+  if (request.method === 'POST' && checkInRoute) {
+    return checkIn(checkInRoute[1] ?? '', request.body as CheckInRequest, db, nowMs);
   }
   return error(404, 'NOT_IMPLEMENTED', `No mock handler for ${request.method} ${request.path}`);
 }
@@ -157,6 +170,84 @@ function releaseHold(
   }
   db.releaseHold(booking, passengerId, nowMs);
   return { status: 204, body: null };
+}
+
+/**
+ * Confirms check-in. Every passenger who needs a seat must still hold one, or have asked
+ * for a free random seat; nothing changes unless the whole request is valid.
+ */
+function checkIn(
+  reference: string,
+  body: CheckInRequest,
+  db: MockDatabase,
+  nowMs: number,
+): MockResponse {
+  const booking = db.findBooking(reference);
+  if (!booking) {
+    return error(404, 'BOOKING_NOT_FOUND', 'No booking matches these details');
+  }
+  const ids = new Set(body.passengerIds);
+  const selected = booking.passengers.filter((p) => ids.has(p.id));
+  const invalid =
+    selected.length === 0 ||
+    selected.length !== ids.size ||
+    selected.some((p) => p.checkedIn || p.document === null) ||
+    selected.some((p) => p.accompanyingAdultId && !ids.has(p.accompanyingAdultId));
+  if (invalid) {
+    return error(422, 'INVALID_SELECTION', 'These passengers cannot check in together');
+  }
+
+  const { seatMap, holds } = db.seatMapFor(booking, nowMs);
+  const randomIds = new Set(body.randomSeatPassengerIds);
+  const seated = selected.filter((p) => p.type !== 'infant');
+  const heldSeats = new Map(holds.map((h) => [h.passengerId, h.seatId]));
+  const missing = seated.find((p) => !randomIds.has(p.id) && !heldSeats.has(p.id));
+  if (missing) {
+    return error(409, 'HOLD_EXPIRED', `The seat hold of ${missing.id} has expired`, missing.id);
+  }
+
+  const needRandom = seated.filter((p) => randomIds.has(p.id));
+  const candidates = randomSeatCandidates(seatMap.cabin, (id) => db.isSeatFree(booking, id, nowMs));
+  const random = seededRandom(seedFrom(`${reference}:${nowMs}`));
+  const randomSeats = assignRandomSeats(candidates, needRandom.length, random);
+  if (!randomSeats) {
+    return error(409, 'NO_SEATS_LEFT', 'Not enough free seats to assign');
+  }
+  const assigned = new Map(needRandom.map((p, i) => [p.id, randomSeats[i]?.id ?? '']));
+
+  const seatOf = (passengerId: string) =>
+    assigned.get(passengerId) ?? heldSeats.get(passengerId) ?? '';
+  const sequences = db.confirmSeats(
+    booking,
+    seated.map((p) => seatOf(p.id)),
+    nowMs,
+  );
+  const boarding = boardingTimeUtc(booking.flight.departureUtc);
+  const gate = gateFor(booking.flight.number);
+
+  const boardingPasses = seated.map((passenger, index): BoardingPass => {
+    const seatId = seatOf(passenger.id);
+    const infant = selected.find((p) => p.accompanyingAdultId === passenger.id);
+    const pass: BoardingPass = {
+      passengerId: passenger.id,
+      seatId,
+      seatAssigned: assigned.has(passenger.id),
+      sequence: sequences[index] ?? 0,
+      boardingGroup: boardingGroup(seatMap.cabin, Number.parseInt(seatId, 10)),
+      gate,
+      boardingUtc: boarding,
+    };
+    return infant ? { ...pass, infantId: infant.id } : pass;
+  });
+
+  for (const passenger of selected) {
+    db.updatePassenger(reference, { ...passenger, checkedIn: true });
+  }
+  const response: CheckInResponse = {
+    booking: db.findBooking(reference) as Booking,
+    boardingPasses,
+  };
+  return { status: 200, body: response };
 }
 
 function toSeatHold(hold: StoredHold): SeatHold {

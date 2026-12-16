@@ -21,6 +21,7 @@ const FAILURE_MESSAGES: Record<ApiFailure, MessageKey> = {
   // Lookup has no validation errors on the server; treat one as a generic failure.
   invalid: 'errors.server',
   conflict: 'errors.server',
+  expired: 'errors.server',
   server: 'errors.server',
   network: 'errors.network',
 };

@@ -28,6 +28,8 @@ export class MockDatabase {
   private bookingList: readonly Booking[] = createBookings(new Date());
   private readonly flights = new Map<string, FlightSeats>();
   private readonly changes = new Subject<SeatChange>();
+  /** Check-in sequence numbers handed out per flight. */
+  private readonly sequences = new Map<string, number>();
 
   /** Every seat that becomes taken or free, for the simulated real-time feed. */
   readonly seatChanges: Observable<SeatChange> = this.changes.asObservable();
@@ -107,6 +109,29 @@ export class MockDatabase {
     );
     this.flights.set(booking.flight.number, { ...seats, holds: remaining });
     return remaining.length !== seats.holds.length;
+  }
+
+  /**
+   * Turns seats into occupied ones for check-in: drops the booking's holds on them,
+   * tells every open feed and returns the next check-in sequence numbers, in order.
+   */
+  confirmSeats(booking: Booking, seatIds: readonly string[], nowMs: number): number[] {
+    const flightNumber = booking.flight.number;
+    const seats = this.flightSeats(booking, nowMs);
+    const confirmed = new Set(seatIds);
+    this.flights.set(flightNumber, {
+      ...seats,
+      occupied: new Set([...seats.occupied, ...seatIds]),
+      holds: seats.holds.filter(
+        (h) => !(h.bookingReference === booking.reference && confirmed.has(h.seatId)),
+      ),
+    });
+    for (const seatId of seatIds) {
+      this.changes.next({ flightNumber, event: { kind: 'taken', seatId } });
+    }
+    const start = this.sequences.get(flightNumber) ?? seats.occupied.size;
+    this.sequences.set(flightNumber, start + seatIds.length);
+    return seatIds.map((_, index) => start + index + 1);
   }
 
   /** Another passenger (simulated) takes a seat; every open feed hears about it. */
