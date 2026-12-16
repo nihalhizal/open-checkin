@@ -1,0 +1,242 @@
+// The cabin is drawn with CSS only: a rounded fuselage, door gaps at exit rows and a
+// tinted edge over the wing. Seat states use shape, pattern and a glyph, never colour alone.
+:host {
+  --seat-size: 2.5rem;
+  --seat-depth: 2.5rem;
+  --seat-gap: 0.25rem;
+  --fuselage-padding: var(--space-3);
+
+  display: grid;
+  gap: var(--space-5);
+  justify-items: center;
+
+  @media (min-width: 30rem) {
+    --seat-size: 2.75rem;
+    --seat-depth: 2.75rem;
+    --seat-gap: 0.375rem;
+    --fuselage-padding: var(--space-5);
+  }
+}
+
+.fuselage {
+  position: relative;
+  padding-inline: var(--fuselage-padding);
+  padding-block: 0 var(--space-6);
+  border: 2px solid var(--color-border);
+  border-start-start-radius: 50% 7rem;
+  border-start-end-radius: 50% 7rem;
+  border-end-start-radius: 2rem;
+  border-end-end-radius: 2rem;
+  background: var(--color-surface-raised);
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.nose {
+  display: grid;
+  place-items: center;
+  block-size: 5rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cabin {
+  border-collapse: separate;
+  border-spacing: var(--seat-gap);
+  margin-inline: auto;
+}
+
+.column-header,
+.row-header {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.aisle-header,
+.row-header {
+  min-inline-size: 2rem;
+}
+
+.row-header {
+  line-height: 1.1;
+}
+
+.row-number,
+.exit-label {
+  display: block;
+}
+
+.exit-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+td {
+  padding: 0;
+}
+
+// Door gaps: exit rows break the fuselage wall on both sides.
+.exit-row {
+  td:first-of-type,
+  td:last-of-type {
+    position: relative;
+  }
+
+  td:first-of-type::before,
+  td:last-of-type::after {
+    content: '';
+    position: absolute;
+    inset-block: -0.25rem;
+    inline-size: 0.375rem;
+    background: var(--color-surface);
+    border-block: 2px solid var(--color-border);
+  }
+
+  td:first-of-type::before {
+    inset-inline-start: calc(-1 * var(--fuselage-padding) - 2px);
+  }
+
+  td:last-of-type::after {
+    inset-inline-end: calc(-1 * var(--fuselage-padding) - 2px);
+  }
+}
+
+// Wing zone: a quiet tint on the outer edge of the rows over the wing.
+.over-wing {
+  td:first-of-type,
+  td:last-of-type {
+    background-image: linear-gradient(
+      var(--wing-tint, rgb(0 0 0 / 0.06)),
+      var(--wing-tint, rgb(0 0 0 / 0.06))
+    );
+  }
+}
+
+.seat {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--seat-size);
+  block-size: var(--seat-depth);
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  // A seat back: rounder at the top than at the bottom.
+  border-start-start-radius: 0.75rem;
+  border-start-end-radius: 0.75rem;
+  border-end-start-radius: 0.3rem;
+  border-end-end-radius: 0.3rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &.legroom {
+    --seat-depth: calc(var(--seat-size) * 1.2);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &[data-state='available']:hover {
+    background: var(--color-surface-raised);
+    box-shadow: inset 0 -4px 0 var(--color-ink);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  &[data-state='mine'] {
+    background: var(--color-accent);
+    border-color: var(--color-ink);
+    color: var(--color-on-accent);
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px var(--color-accent);
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 2px var(--color-surface),
+        0 0 0 4px var(--color-accent),
+        0 0 0 6px var(--color-ink);
+    }
+  }
+
+  &[data-state='companion'] {
+    border-style: double;
+    border-width: 4px;
+  }
+
+  &[data-state='occupied'] {
+    border-color: var(--color-border);
+    color: var(--color-ink);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--color-surface) 0 4px,
+      var(--color-border) 4px 5px
+    );
+    font-size: var(--text-md);
+  }
+
+  &[data-state='restricted'] {
+    border-style: dashed;
+    border-color: var(--color-ink-muted);
+    color: var(--color-ink-muted);
+    font-size: var(--text-md);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.glyph {
+  pointer-events: none;
+}
+
+.legend {
+  inline-size: 100%;
+  max-inline-size: var(--content-width);
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.legend-title {
+  margin-block: 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.sample {
+  --seat-size: 1.75rem;
+  --seat-depth: 1.75rem;
+  cursor: default;
+  font-size: 0.625rem;
+}
