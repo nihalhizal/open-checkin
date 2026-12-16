@@ -81,6 +81,10 @@ export const tr: Messages = {
   'seats.title': 'Koltuk seçin',
   'seats.comingSoon': 'Etkileşimli koltuk haritası bir sonraki aşamada geliyor.',
   'seats.back': 'Yolculara dön',
+  'seats.hold.label': '{seat} koltuğu sizin için ayrıldı',
+  'seats.hold.timerLabel': '{seat} koltuğunu onaylamak için kalan süre',
+  'seats.hold.warning': 'Onaylamazsanız {seat} koltuğu {seconds} saniye içinde serbest bırakılacak.',
+  'seats.hold.expired': '{seat} koltuğu için ayırma süresi doldu.',
 
   'flight.summary': '{origin} – {destination} arası {number} sefer sayılı uçuş',
   'flight.departs': 'Kalkış',

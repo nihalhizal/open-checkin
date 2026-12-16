@@ -82,6 +82,10 @@ export const en = {
   'seats.title': 'Choose seats',
   'seats.comingSoon': 'The interactive seat map is being built in the next milestone.',
   'seats.back': 'Back to passengers',
+  'seats.hold.label': 'Seat {seat} is held for you',
+  'seats.hold.timerLabel': 'Time left to confirm seat {seat}',
+  'seats.hold.warning': 'Seat {seat} will be released in {seconds} seconds unless you confirm.',
+  'seats.hold.expired': 'The hold on seat {seat} has ended.',
 
   'flight.summary': 'Flight {number} from {origin} to {destination}',
   'flight.departs': 'Departs',
