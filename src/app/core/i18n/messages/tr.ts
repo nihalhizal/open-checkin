@@ -79,8 +79,36 @@ export const tr: Messages = {
     'Devam etmek için {names} için pasaport bilgilerini tamamlayın.',
 
   'seats.title': 'Koltuk seçin',
-  'seats.comingSoon': 'Etkileşimli koltuk haritası bir sonraki aşamada geliyor.',
   'seats.back': 'Yolculara dön',
+  'seats.intro':
+    'Her yolcu için bir koltuk seçin. Seçtiğiniz koltuk, check-in’i tamamlamanız için 3 dakika boyunca size ayrılır.',
+  'seats.loading': 'Koltuk haritası yükleniyor…',
+  'seats.loadError': 'Koltuk haritası yüklenemedi.',
+  'seats.passengersLabel': 'Koltuk gereken yolcular',
+  'seats.choosingFor': '{name} için koltuk seçiliyor',
+  'seats.passenger.noSeat': 'Henüz koltuk yok',
+  'seats.passenger.seat': 'Koltuk {seat}',
+  'seats.passenger.random': 'Ücretsiz rastgele koltuk',
+  'seats.passenger.infant': '{name} bu yolcunun kucağında seyahat ediyor',
+  'seats.holding': '{seat} koltuğu ayrılıyor…',
+  'seats.held': '{seat} koltuğu {name} için ayrıldı.',
+  'seats.conflict': '{seat} koltuğunu az önce başka bir yolcu aldı. Lütfen başka bir koltuk seçin.',
+  'seats.holdFailed': '{seat} koltuğu ayrılamadı. Lütfen tekrar deneyin.',
+  'seats.takenLive': '{seat} koltuğunu az önce başka bir yolcu aldı.',
+  'seats.feed.connecting': 'Canlı koltuk güncellemelerine bağlanılıyor…',
+  'seats.feed.live': 'Canlı: başka yolcuların aldığı koltuklar anında görünür',
+  'seats.feed.reconnecting':
+    'Bağlantı koptu. {seconds} sn içinde yeniden bağlanılacak ({attempt}. deneme).',
+  'seats.feed.offline': 'Canlı koltuk güncellemeleri kapalı. Harita güncel olmayabilir.',
+  'seats.feed.reconnect': 'Yeniden bağlan',
+  'seats.random.offer': 'Seçmeden geç: ücretsiz rastgele koltuk',
+  'seats.random.hint': 'Seçilen koltuklar ücretlidir. Seçmeden geçerseniz koltuğu ücretsiz atarız.',
+  'seats.random.chosen': '{name} check-in sırasında ücretsiz rastgele bir koltuk alacak.',
+  'seats.random.undo': '{name} için yine de koltuk seç',
+  'seats.focused': 'Haritada seçili',
+  'seats.total': 'Koltuk toplamı',
+  'seats.continue': 'Kontrol adımına geç',
+  'seats.blocked': 'Devam etmek için {names} için koltuk seçin.',
   'seats.map.label': '{flight} uçuşunun koltuk haritası',
   'seats.map.instructions':
     'Koltuklar arasında ok tuşlarıyla, sıranın başına ve sonuna Home ve End ile gidin; seçmek için Enter’a basın.',
@@ -114,6 +142,10 @@ export const tr: Messages = {
   'seats.hold.warning':
     'Onaylamazsanız {seat} koltuğu {seconds} saniye içinde serbest bırakılacak.',
   'seats.hold.expired': '{seat} koltuğu için ayırma süresi doldu.',
+
+  'review.title': 'Kontrol ve onay',
+  'review.comingSoon': 'Onay ve biniş kartı bir sonraki aşamada geliyor.',
+  'review.back': 'Koltuklara dön',
 
   'flight.summary': '{origin} – {destination} arası {number} sefer sayılı uçuş',
   'flight.departs': 'Kalkış',

@@ -103,45 +103,56 @@ export class SeatMap {
   }
 
   private cell(view: SeatView): SeatCell {
-    const { seat, state, price } = view;
-    const t = this.i18n.t;
-    const priceText = isFree(price) ? t('seats.price.included') : this.i18n.formatMoneyShort(price);
-    const stateText = (() => {
-      switch (state.kind) {
-        case 'mine':
-          return t('seats.state.mine', { name: fullName(state.passenger) });
-        case 'companion':
-          return t('seats.state.companion', { name: fullName(state.passenger) });
-        case 'occupied':
-          return t('seats.state.occupied');
-        case 'restricted':
-          return t(`seats.reason.${state.reason}` satisfies MessageKey);
-        case 'available':
-          return t('seats.state.available');
-      }
-    })();
-    const glyph = (() => {
-      switch (state.kind) {
-        case 'mine':
-        case 'companion':
-          return initials(state.passenger);
-        case 'occupied':
-          return '×';
-        case 'restricted':
-          return '⊘';
-        case 'available':
-          return isFree(price) ? '' : this.i18n.formatMoneyShort(price);
-      }
-    })();
-    const label = [
-      t('seats.seat.name', { seat: seat.id }),
-      t(`seats.position.${seat.position}` satisfies MessageKey),
-      ...(seat.exitRow ? [t('seats.feature.exitRow')] : []),
-      ...(seat.extraLegroom ? [t('seats.feature.extraLegroom')] : []),
-      priceText,
-      stateText,
-    ].join(', ');
-    return { view, glyph, label, selectable: isSelectable(view) };
+    return {
+      view,
+      glyph: seatGlyph(view, this.i18n),
+      label: describeSeat(view, this.i18n),
+      selectable: isSelectable(view),
+    };
+  }
+}
+
+/** The full spoken description of a seat; also shown next to the map for the focused seat. */
+export function describeSeat(view: SeatView, i18n: I18n): string {
+  const { seat, state, price } = view;
+  const t = i18n.t;
+  const priceText = isFree(price) ? t('seats.price.included') : i18n.formatMoneyShort(price);
+  const stateText = (() => {
+    switch (state.kind) {
+      case 'mine':
+        return t('seats.state.mine', { name: fullName(state.passenger) });
+      case 'companion':
+        return t('seats.state.companion', { name: fullName(state.passenger) });
+      case 'occupied':
+        return t('seats.state.occupied');
+      case 'restricted':
+        return t(`seats.reason.${state.reason}` satisfies MessageKey);
+      case 'available':
+        return t('seats.state.available');
+    }
+  })();
+  return [
+    t('seats.seat.name', { seat: seat.id }),
+    t(`seats.position.${seat.position}` satisfies MessageKey),
+    ...(seat.exitRow ? [t('seats.feature.exitRow')] : []),
+    ...(seat.extraLegroom ? [t('seats.feature.extraLegroom')] : []),
+    priceText,
+    stateText,
+  ].join(', ');
+}
+
+function seatGlyph(view: SeatView, i18n: I18n): string {
+  const { state, price } = view;
+  switch (state.kind) {
+    case 'mine':
+    case 'companion':
+      return initials(state.passenger);
+    case 'occupied':
+      return '×';
+    case 'restricted':
+      return '⊘';
+    case 'available':
+      return isFree(price) ? '' : i18n.formatMoneyShort(price);
   }
 }
 
