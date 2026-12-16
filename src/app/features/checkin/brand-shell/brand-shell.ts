@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, skip } from 'rxjs';
 import { BRAND } from '../../../core/brand/brand-config';
-import { applyBrandTheme } from '../../../core/brand/brand-theme';
+import { applyBrandFavicon, applyBrandTheme } from '../../../core/brand/brand-theme';
 import { BRANDS } from '../../../core/brand/brands';
 import { I18n } from '../../../core/i18n/i18n';
 import { LanguageSwitcher } from '../../../shared/ui/language-switcher';
@@ -41,6 +41,7 @@ export class BrandShell {
   constructor() {
     const document = inject(DOCUMENT);
     applyBrandTheme(document.documentElement, this.brand.theme);
+    applyBrandFavicon(document, this.brand.logoSrc);
     document.documentElement.dataset['brand'] = this.brand.id;
     this.i18n.setFallbackLocale(this.brand.defaultLocale);
 
