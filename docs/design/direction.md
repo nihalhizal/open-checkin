@@ -1,6 +1,6 @@
 # Visual direction
 
-> Status: proposal for review. Nothing here is implemented yet.
+> Status: written before the UI and implemented in milestones M1–M4; see the README for what was cut.
 > All airlines, logos and data are fictional. This is a demo.
 
 ## Idea in one line
@@ -80,5 +80,8 @@ progress bar that drains in the hold timer. Everything respects `prefers-reduced
 A ticket with a perforated stub (CSS mask), big monospace seat and gate, passenger name,
 flight, boarding time in the airport's local time zone, and a QR-like code (decorative,
 labelled as demo). A print stylesheet removes chrome and prints one pass per page.
+
+> Built differently: the stub uses a dashed rule with two notches instead of a CSS mask, and
+> the QR-like code was cut in favour of a readable boarding code, so nothing pretends to scan.
 
 See [wireframes.md](./wireframes.md) for the four screens.
