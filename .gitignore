@@ -54,3 +54,4 @@ NOTES.local.md
 *.local.md
 .vercel
 .claude/launch.json
+.env*
