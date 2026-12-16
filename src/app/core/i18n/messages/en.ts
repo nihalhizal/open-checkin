@@ -1,0 +1,66 @@
+/**
+ * Source dictionary. Its keys define MessageKey, so a missing or misspelled key
+ * in another language or in a template call is a compile-time error.
+ * Placeholders use {name} syntax.
+ */
+export const en = {
+  'app.demoBadge': 'Demo',
+  'app.demoNotice': 'Fictional airline and data. Nothing is booked.',
+  'app.skipToContent': 'Skip to main content',
+  'app.switchAirline': 'Try {airline}',
+  'app.languageSwitcher': 'Language',
+  'app.titleSuffix': '{airline} check-in (demo)',
+
+  'steps.label': 'Check-in progress',
+  'steps.find': 'Find booking',
+  'steps.passengers': 'Passengers',
+  'steps.seats': 'Seats',
+  'steps.review': 'Review',
+  'steps.current': '(current step)',
+
+  'find.title': 'Online check-in',
+  'find.intro': 'Check-in is open from {opens} to {closes} hours before departure.',
+  'find.reference.label': 'Booking reference',
+  'find.reference.hint': '6 letters or numbers, for example {example}',
+  'find.lastName.label': 'Last name',
+  'find.submit': 'Find my booking',
+  'find.searching': 'Searching…',
+  'find.demo.title': 'Try a demo booking',
+
+  'demo.twoAdults': 'Two adults, one with missing passport details',
+  'demo.adultWithInfant': 'Adult travelling with an infant',
+  'demo.seatConflict': 'Seat conflict scenario',
+  'demo.family': 'Family with a child',
+  'demo.alreadyCheckedIn': 'Everyone already checked in',
+  'demo.serverError': 'Simulated server error',
+
+  'validation.referenceRequired': 'Enter your booking reference.',
+  'validation.lastNameRequired': 'Enter your last name.',
+  'validation.bookingReference': 'A booking reference has 6 letters or numbers.',
+
+  'errors.bookingNotFound':
+    'We could not find a booking with these details. Check the reference and last name.',
+  'errors.server': 'Something went wrong on our side. Please try again.',
+  'errors.network': 'You seem to be offline. Check your connection and try again.',
+  'actions.retry': 'Try again',
+
+  'passengers.title': 'Who is checking in?',
+  'passengers.listLabel': 'Passengers on booking {reference}',
+  'passengers.type.adult': 'Adult',
+  'passengers.type.child': 'Child',
+  'passengers.type.infant': 'Infant',
+  'passengers.status.complete': 'Details complete',
+  'passengers.status.missing': 'Passport details missing',
+  'passengers.status.checkedIn': 'Already checked in',
+  'passengers.empty.title': 'Nothing left to do',
+  'passengers.empty.body': 'Everyone on this booking is already checked in.',
+  'passengers.findAnother': 'Find another booking',
+
+  'flight.summary': 'Flight {number} from {origin} to {destination}',
+  'flight.departs': 'Departs',
+  'flight.arrives': 'Arrives',
+  'flight.localTime': 'local time',
+} as const;
+
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;
