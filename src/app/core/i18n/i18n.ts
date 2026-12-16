@@ -1,0 +1,97 @@
+import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { CurrencyCode, Money } from '../../domain/models';
+import { INTL_LOCALE, Locale, isLocale } from './locale';
+import { MessageKey, Messages, en } from './messages/en';
+import { tr } from './messages/tr';
+
+const DICTIONARIES: Record<Locale, Messages> = { en, tr };
+const STORAGE_KEY = 'open-checkin.locale';
+
+export type MessageParams = Readonly<Record<string, string | number>>;
+
+/**
+ * Runtime-switchable translations backed by a signal.
+ * Templates call `t('key')`; because `t` reads the `locale` signal, Angular re-renders
+ * exactly the bindings that used it when the language changes.
+ */
+@Injectable({ providedIn: 'root' })
+export class I18n {
+  private readonly document = inject(DOCUMENT);
+
+  private readonly selected = signal<Locale | null>(readStoredLocale());
+  private readonly fallback = signal<Locale>('en');
+
+  /** The user's explicit choice wins over the brand default. */
+  readonly locale = computed<Locale>(() => this.selected() ?? this.fallback());
+  private readonly messages = computed(() => DICTIONARIES[this.locale()]);
+  private readonly intlLocale = computed(() => INTL_LOCALE[this.locale()]);
+
+  constructor() {
+    effect(() => {
+      this.document.documentElement.lang = this.locale();
+    });
+  }
+
+  readonly t = (key: MessageKey, params?: MessageParams): string =>
+    interpolate(this.messages()[key], params);
+
+  setLocale(locale: Locale): void {
+    this.selected.set(locale);
+    writeStoredLocale(locale);
+  }
+
+  /** Used by a brand to set its default language when the user has not chosen one. */
+  setFallbackLocale(locale: Locale): void {
+    this.fallback.set(locale);
+  }
+
+  formatMoney(money: Money): string {
+    return new Intl.NumberFormat(this.intlLocale(), {
+      style: 'currency',
+      currency: money.currency,
+    }).format(money.amountMinor / minorUnitsPerMajor(money.currency));
+  }
+
+  /** Formats an instant in the time zone of the place it happens (e.g. departure airport). */
+  formatDateTime(isoInstant: string, timeZone: string): string {
+    return new Intl.DateTimeFormat(this.intlLocale(), {
+      timeZone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(isoInstant));
+  }
+}
+
+export function interpolate(template: string, params?: MessageParams): string {
+  if (!params) {
+    return template;
+  }
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
+}
+
+function minorUnitsPerMajor(_currency: CurrencyCode): number {
+  // EUR and TRY both use 2 decimals. A real app would read this from Intl or ISO data.
+  return 100;
+}
+
+function readStoredLocale(): Locale | null {
+  try {
+    const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
+    return isLocale(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredLocale(locale: Locale): void {
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, locale);
+  } catch {
+    // Storage can be unavailable (private mode); the choice then lasts for the session.
+  }
+}

@@ -1,0 +1,48 @@
+ol {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-start: var(--space-2);
+  border-block-start: 4px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.marker {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.done {
+  border-block-start-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.current {
+  border-block-start-color: var(--color-accent);
+  border-block-start-width: 6px;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 30rem) {
+  /* On small screens only the current step keeps its label; the others keep their number. */
+  li:not(.current) .label {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

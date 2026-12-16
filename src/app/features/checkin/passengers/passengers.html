@@ -1,0 +1,32 @@
+@if (store.booking(); as booking) {
+  <section class="stack" aria-labelledby="passengers-title">
+    <h1 id="passengers-title">{{ i18n.t('passengers.title') }}</h1>
+    <app-flight-summary [flight]="booking.flight" />
+
+    @if (store.pendingPassengers().length === 0) {
+      <div class="card stack empty" role="status">
+        <h2>{{ i18n.t('passengers.empty.title') }}</h2>
+        <p>{{ i18n.t('passengers.empty.body') }}</p>
+        <a class="btn btn-secondary" routerLink="../find">{{ i18n.t('passengers.findAnother') }}</a>
+      </div>
+    } @else {
+      <ul
+        class="passenger-list"
+        [attr.aria-label]="i18n.t('passengers.listLabel', { reference: booking.reference })"
+      >
+        @for (row of rows(); track row.passenger.id) {
+          <li class="card passenger" [class]="row.status">
+            <p class="name">{{ row.passenger.firstName }} {{ row.passenger.lastName }}</p>
+            <p class="type">{{ i18n.t(row.typeKey) }}</p>
+            <p class="status">
+              <span class="icon" aria-hidden="true">{{
+                row.status === 'missing' ? '!' : '✓'
+              }}</span>
+              {{ statusLabel(row.status) }}
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
